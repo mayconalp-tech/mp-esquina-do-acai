@@ -1,0 +1,18 @@
+MP Esquina do Açaí — primeira versão do cardápio digital
+
+Arquivos:
+- index.html: aplicativo web responsivo
+- logo.webp: logo enviada pelo usuário
+
+Como testar:
+1. Extraia o ZIP.
+2. Abra index.html em um navegador moderno.
+3. Para acessar a área da loja, toque em "Área da loja". Senha inicial temporária: 1234.
+4. Altere a senha, revise o WhatsApp e cole o link de cobrança Ton, se quiser incluí-lo na mensagem.
+
+Importante:
+- Esta versão salva configurações e pedidos no armazenamento local do navegador/dispositivo.
+- O WhatsApp abre com a mensagem pronta; o cliente ainda precisa tocar em Enviar.
+- O link Ton é incluído na mensagem se configurado. A geração automática de cobrança e a confirmação automática do pagamento ainda não estão integradas.
+- Para uso público com dados sincronizados entre aparelhos, será necessário publicar em hospedagem e conectar um banco de dados/backend seguro.
+- Listas de sabores e complementos são editáveis no painel. Revise-as antes de publicar.
