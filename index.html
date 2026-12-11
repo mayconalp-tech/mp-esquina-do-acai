@@ -2,11 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#4b176d">
-<meta name="description" content="Cardápio digital da MP Esquina do Açaí. Monte seu pedido e envie pelo WhatsApp.">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png"><title>MP Esquina do Açaí | Pedidos</title>
+<meta name="theme-color" content="#4b176d"><title>MP Esquina do Açaí | Pedidos</title>
 <style>
 :root{--purple:#4b176d;--deep:#2b103f;--green:#70a83b;--gold:#f3c943;--cream:#fffaf0;--ink:#251b2b;--muted:#746b78;--line:#eadfee}
 *{box-sizing:border-box}body{margin:0;background:#f7f3f8;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:12px 16px;font-weight:700}.primary{background:var(--purple);color:white}.green{background:#218c4b;color:white}.light{background:#f0e7f5;color:var(--purple)}.danger{background:#fee7e7;color:#9b2020}.wrap{max-width:1080px;margin:auto;padding:12px}.top{background:linear-gradient(130deg,var(--deep),var(--purple));color:#fff;padding:18px 0 26px;border-radius:0 0 26px 26px}.brand{display:flex;align-items:center;gap:14px}.brand img{width:76px;height:76px;object-fit:cover;background:#fff;border-radius:50%;padding:3px}.brand h1{font-size:clamp(22px,5vw,34px);margin:0}.brand p{margin:4px 0 0;color:#f3eafa}.tag{display:inline-block;background:#ffffff20;border:1px solid #ffffff40;border-radius:999px;padding:6px 10px;font-size:12px;margin-top:12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.toolbar button{flex:1;min-width:100px;display:flex;align-items:center;justify-content:center;gap:7px}.toolbar button.active{background:var(--purple);color:#fff;box-shadow:0 4px 12px #4b176d35}.toolbar button:not(.active){background:#f0e7f5;color:var(--purple)}.toolbar .nav-icon{font-size:17px;display:inline-flex;align-items:center;justify-content:center;line-height:1}.toolbar .cart-icon svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sizes-row{display:flex;flex-wrap:wrap;gap:7px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 4px 16px #3210440a}.card h3{margin:0 0 6px;color:var(--purple)}.price{font-size:22px;font-weight:850;color:var(--green)}.muted{color:var(--muted);font-size:13px}.section{margin:24px 0}.section h2{color:var(--purple);font-size:21px}.pill{display:inline-block;border-radius:999px;background:#f2eafa;color:var(--purple);padding:5px 10px;font-size:12px;margin:3px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:700;font-size:14px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #d9cadd;border-radius:12px;background:white}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}.choice{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 9px;border-radius:12px;font-size:14px;line-height:1.2;min-height:40px}.choice.active{background:#efe4f5;border:2px solid var(--purple);color:var(--purple)}.choice:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed;background:#e6e6e6!important;color:#888!important;border:1px solid #ccc!important}.size-choice{min-height:42px;min-width:78px;flex:1 1 78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 8px;border-radius:10px}.size-choice b{font-size:13px}.size-choice span{font-size:12px;color:var(--green);font-weight:800}.size-choice small{font-size:9px}.flavor-choice{min-height:36px;padding:7px 8px;font-size:12px;border-radius:10px}.flavor-choice:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed;background:#e6e6e6!important;color:#888!important;border:1px solid #ccc!important;box-shadow:none}
@@ -35,12 +31,13 @@
 <div id="pixCheckout" class="pixbox hidden"><b>Pagamento via Pix</b><p class="muted">Copie a chave Pix da loja e faça o pagamento. A loja confirmará o recebimento manualmente.</p><div id="checkoutPixKey" class="pixkey">Chave Pix não cadastrada pela loja.</div><button type="button" class="light" onclick="copyPixKey()">Copiar chave Pix</button><div id="pixCopyStatus" class="muted" aria-live="polite"></div><label class="pix-confirm"><input type="checkbox" id="pixPaidConfirm" onchange="updateSendButton()"> Já realizei o pagamento via Pix.</label><p class="muted">O envio será liberado após você marcar esta confirmação. A loja ainda precisa conferir o crédito na conta.</p></div>
 <div class="field hidden" id="changeField"><label>Precisa de troco? Para quanto?</label><input id="change" placeholder="Ex.: troco para R$ 50"></div><div class="field"><label>Observação geral</label><textarea id="orderNote" rows="2" placeholder="Alguma informação para a loja?"></textarea></div><div class="row"><strong>Total do pedido</strong><strong class="price" id="cartTotal">R$ 0,00</strong></div><p class="muted">Ao enviar, o WhatsApp abrirá com o pedido pronto para você conferir e encaminhar à loja.</p><button class="green" id="sendOrderBtn" style="width:100%" onclick="sendOrder()">Enviar pedido pelo WhatsApp</button><p class="muted">O pagamento não é confirmado automaticamente. A loja verificará o recebimento do Pix.</p>
 </div></section>
-<section id="adminLogin" class="hidden"><div class="card"><h2>Área administrativa</h2><p class="muted">Acesso inicial: senha temporária 1234. Altere-a assim que entrar.</p><div class="field"><label>Senha</label><input id="adminPass" type="password" name="admin-access-code" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="Senha administrativa"></div><button class="primary" onclick="login()">Entrar</button></div></section>
-<section id="admin" class="hidden admin"><div class="section"><div class="row"><h2>Painel da loja</h2><button class="danger smallbtn" onclick="logout()">Sair</button></div><div class="card"><h3>Configurações</h3><div class="field"><label>Nome da loja</label><input id="shopName" placeholder="Nome da loja"></div><div class="field"><label>Frase abaixo do nome</label><input id="shopPhrase" placeholder="Monte seu pedido do seu jeito"></div><div class="field"><label>Foto de fundo atrás da logo e do nome</label><input id="headerPhotoInput" type="file" accept="image/*" onchange="handleHeaderPhoto(this)"><div class="photo-help">Somente o ADM pode trocar esta foto. Ela aparecerá para todos os clientes.</div><button type="button" class="light smallbtn" onclick="removeHeaderPhoto()">Remover foto de fundo</button></div><div class="field"><label>WhatsApp que recebe pedidos (com DDI)</label><input id="waNumber" value="5581985174336"></div><div class="field"><label>Link de pagamento Ton (opcional)</label><input id="tonLink" placeholder="https://..."></div><div class="field"><label>Chave Pix (celular)</label><input id="pixKey" placeholder="Digite a chave Pix"></div><div class="field"><label>Senha administrativa nova</label><input id="newPass" type="password" placeholder="Defina uma senha nova"></div><button class="primary" onclick="saveSettings()">Salvar configurações</button></div></div>
+<section id="adminLogin" class="hidden"><div class="card"><h2>Área administrativa</h2><p class="muted">Acesso inicial: senha temporária 1234. Altere-a assim que entrar.</p><div class="field"><label>E-mail administrativo</label><input id="adminEmail" type="email" value="maycon.alp@gmail.com" autocomplete="username" placeholder="E-mail"></div><div class="field"><label>Senha do Supabase</label><input id="adminPass" type="password" name="admin-access-code" autocomplete="current-password" placeholder="Digite sua senha"></div><button class="primary" onclick="login()">Entrar</button><p class="muted">Use a senha do usuário administrativo criado no Supabase. Ela não fica gravada no aplicativo.</p></div></section>
+<section id="admin" class="hidden admin"><div class="section"><div class="row"><h2>Painel da loja</h2><button class="danger smallbtn" onclick="logout()">Sair</button></div><div class="card"><h3>Configurações</h3><div class="field"><label>Nome da loja</label><input id="shopName" placeholder="Nome da loja"></div><div class="field"><label>Frase abaixo do nome</label><input id="shopPhrase" placeholder="Monte seu pedido do seu jeito"></div><div class="field"><label>Foto de fundo atrás da logo e do nome</label><input id="headerPhotoInput" type="file" accept="image/*" onchange="handleHeaderPhoto(this)"><div class="photo-help">Somente o ADM pode trocar esta foto. Ela aparecerá para todos os clientes.</div><button type="button" class="light smallbtn" onclick="removeHeaderPhoto()">Remover foto de fundo</button></div><div class="field"><label>WhatsApp que recebe pedidos (com DDI)</label><input id="waNumber" value="5581985174336"></div><div class="field"><label>Link de pagamento Ton (opcional)</label><input id="tonLink" placeholder="https://..."></div><div class="field"><label>Chave Pix (celular)</label><input id="pixKey" placeholder="Digite a chave Pix"></div><p class="muted">A senha administrativa é gerenciada com segurança pelo usuário Auth do Supabase.</p><button class="primary" onclick="saveSettings()">Salvar configurações</button></div></div>
 <div class="section"><div class="card"><h3>Gerenciar cardápio</h3><p class="muted">Edite a lista de sabores, acompanhamentos, frutas e caldas. Separe os nomes por vírgula.</p><div class="field"><label>Sabores</label><textarea id="editFlavors" rows="3"></textarea></div><div class="field"><label>Acompanhamentos</label><textarea id="editToppings" rows="3"></textarea></div><div class="field"><label>Frutas</label><textarea id="editFruits" rows="2"></textarea></div><div class="field"><label>Caldas</label><textarea id="editSauces" rows="2"></textarea></div><button class="primary" onclick="saveMenu()">Salvar cardápio</button></div></div>
 <div class="section"><div class="card"><h3>Preços e regras dos tamanhos</h3><p class="muted">H1/H2 permitem acompanhamentos e frutas livres, com até 2 caldas incluídas.</p><div id="sizeAdmin"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="light smallbtn" onclick="addSize()">+ Adicionar tamanho</button><button class="primary" onclick="saveSizes()">Salvar tamanhos</button></div><div class="field"><label>Preço de acompanhamento extra (R$)</label><input id="extraPrice" type="number" step=".01" value="2"></div><div class="field"><label>Preço de paçoca extra (R$)</label><input id="pacocaPrice" type="number" step=".01" value="1"></div><div class="field"><label>Preço de calda extra (R$)</label><input id="saucePrice" type="number" step=".01" value="2"></div><button class="primary" onclick="saveExtras()">Salvar valores extras</button></div></div><div class="section"><div class="card"><h3>Pedidos desta sessão/dispositivo</h3><button type="button" class="light orders-open" onclick="show('ordersPage')"><span>Ver todos os pedidos</span><span>➜</span></button></div></div></section>
 <section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Todos os pedidos</h2><button type="button" class="primary smallbtn" onclick="show('admin')">Voltar ao ADM</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
 </main><div class="footer">MP Esquina do Açaí • O melhor que tá tendo é aqui!</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const defaults={sizes:[{id:'400 ml',price:12,toppings:5,fruits:2,sauces:1},{id:'H1',price:15,toppings:99,fruits:99,sauces:2},{id:'H2 M',price:21,toppings:99,fruits:99,sauces:2},{id:'H2 G',price:27,toppings:99,fruits:99,sauces:2}],flavors:['Açaí','Cupuaçu','Ninho com Nutella','Chocomenta','Sensação','Morango com Ninho','Mousse de Limão','Graviola','Delícia de Abacaxi','Kinder Joe','Chocolate Belga','Ovomaltine','Nutella Trufada'],toppings:['Leite em pó','Granola','Paçoca','Amendoim','Confete','Gotas de chocolate','Leite condensado em pó'],fruits:['Banana','Morango','Kiwi','Uva'],sauces:['Chocolate','Morango','Leite condensado','Nutella']};
 let data=JSON.parse(localStorage.getItem('mpData')||'null')||defaults;
@@ -88,12 +85,141 @@ function saveMenu(){['flavors','toppings','fruits','sauces'].forEach(k=>{let raw
 function saveSizes(){const updated=data.sizes.map((s,i)=>({id:document.getElementById('n'+i).value.trim(),price:Math.max(0,+document.getElementById('p'+i).value||0),toppings:Math.max(0,+document.getElementById('t'+i).value||0),fruits:Math.max(0,+document.getElementById('f'+i).value||0),sauces:Math.max(0,+document.getElementById('s'+i).value||0)}));if(updated.some(s=>!s.id))return alert('Dê um nome para todos os tamanhos.');if(new Set(updated.map(s=>s.id.toLowerCase())).size!==updated.length)return alert('Os nomes dos tamanhos precisam ser diferentes.');data.sizes=updated;persist();size=data.sizes.find(s=>s.id===size.id)||data.sizes[0];renderAll();renderSizeAdmin();alert('Tamanhos e preços atualizados.')}
 function saveExtras(){settings.extra=+document.getElementById('extraPrice').value;settings.pacoca=+document.getElementById('pacocaPrice').value;settings.sauce=+document.getElementById('saucePrice').value;persist();alert('Valores extras salvos.')}
 document.getElementById('shopTitle').textContent=settings.shopName;document.getElementById('shopTagline').textContent=settings.shopPhrase;document.title=settings.shopName+' | Pedidos';applyHeaderPhoto();renderAll();toggleAddress();togglePayment();updateSendButton();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Não foi possível ativar o modo instalável:', err));
-  });
+
+// ===== SINCRONIZAÇÃO CENTRAL MP ESQUINA DO AÇAÍ =====
+const MP_SUPABASE_URL='https://lgsixztftreaxhydtnas.supabase.co';
+const MP_SUPABASE_KEY='sb_publishable_9oIbAxOosiGIbaPtZl8lLw_k2fgTCrX';
+const mpDb=window.supabase.createClient(MP_SUPABASE_URL,MP_SUPABASE_KEY);
+let mpAdminSession=null;
+let mpRemoteReady=false;
+let mpSyncTimer=null;
+function mpPublicBundle(){
+  const safeSettings={...settings};
+  delete safeSettings.pass;
+  return {data,settings:safeSettings};
 }
-</script>
-</body></html>
+function mpSaveLocal(){
+  localStorage.setItem('mpData',JSON.stringify(data));
+  const safeSettings={...settings}; delete safeSettings.pass;
+  localStorage.setItem('mpSettings',JSON.stringify(safeSettings));
+  localStorage.setItem('mpOrders',JSON.stringify(orders));
+}
+async function mpSaveRemote(){
+  if(!mpAdminSession || !mpRemoteReady) return;
+  const payload={data:mpPublicBundle(),updated_at:new Date().toISOString()};
+  const {error}=await mpDb.from('store_settings').update(payload).eq('id',1);
+  if(error){console.error('Falha ao sincronizar configurações:',error);alert('Não foi possível sincronizar as alterações. Confira se o ADM está conectado e tente salvar novamente.');}
+}
+function persist(){
+  mpSaveLocal();
+  if(mpAdminSession && mpRemoteReady){
+    clearTimeout(mpSyncTimer);
+    mpSyncTimer=setTimeout(()=>mpSaveRemote(),350);
+  }
+}
+async function mpLoadRemoteSettings(){
+  const {data:row,error}=await mpDb.from('store_settings').select('data').eq('id',1).maybeSingle();
+  if(error){console.error('Erro ao carregar configurações:',error);return;}
+  const remote=row?.data;
+  const hasRemote=remote && (remote.data || remote.settings) && Object.keys(remote).length>0;
+  if(hasRemote){
+    if(remote.data) data=remote.data;
+    if(remote.settings) settings={...settings,...remote.settings};
+    delete settings.pass;
+    mpSaveLocal();
+  }else if(mpAdminSession){
+    // Primeiro acesso: somente o administrador autenticado pode gravar a configuração inicial.
+    const {error:seedError}=await mpDb.from('store_settings').update({data:mpPublicBundle(),updated_at:new Date().toISOString()}).eq('id',1);
+    if(seedError) console.error('Não foi possível iniciar as configurações remotas:',seedError);
+  }
+  if(!Array.isArray(data.sizes)||!data.sizes.length)data=JSON.parse(localStorage.getItem('mpData')||'null')||defaults;
+  size=data.sizes[0];
+  document.getElementById('shopTitle').textContent=settings.shopName||'MP Esquina do Açaí';
+  document.getElementById('shopTagline').textContent=settings.shopPhrase||'';
+  document.title=(settings.shopName||'MP Esquina do Açaí')+' | Pedidos';
+  applyHeaderPhoto(); renderAll(); togglePayment();
+  mpRemoteReady=true;
+}
+async function mpLoadOrders(){
+  if(!mpAdminSession)return;
+  const {data:rows,error}=await mpDb.from('orders').select('id,created_at,customer_name,total,status,details').order('created_at',{ascending:false}).limit(300);
+  if(error){console.error(error);alert('Não foi possível carregar os pedidos. Verifique as permissões da tabela orders.');return;}
+  orders=(rows||[]).map(o=>({id:o.id,date:new Date(o.created_at).toLocaleString('pt-BR'),name:o.customer_name,total:Number(o.total||0),status:o.status||'Recebido',summary:o.details?.summary||JSON.stringify(o.details||{},null,2)}));
+  localStorage.setItem('mpOrders',JSON.stringify(orders));
+  mpRenderOrdersLocal();
+}
+function mpRenderOrdersLocal(){
+  if(!orders.length){document.getElementById('ordersList').innerHTML='Nenhum pedido registrado ainda.';return;}
+  const groups={};orders.forEach(o=>{const d=String(o.date||'Data não informada').split(',')[0];(groups[d]||(groups[d]=[])).push(o);});
+  document.getElementById('ordersList').innerHTML=Object.entries(groups).map(([date,items])=>`<div class="orders-date">${escapeHtml(date)}</div>${items.map(o=>`<details><summary>${escapeHtml(o.name||'Cliente')} • ${money(o.total||0)}</summary><div class="muted">${escapeHtml(o.date||'')} • ${escapeHtml(o.status||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div></details>`).join('')}`).join('');
+}
+async function login(){
+  const email=document.getElementById('adminEmail').value.trim();
+  const password=document.getElementById('adminPass').value;
+  if(!email||!password)return alert('Informe o e-mail e a senha administrativa.');
+  const btn=document.querySelector('#adminLogin button.primary');
+  if(btn){btn.disabled=true;btn.textContent='Entrando...';}
+  const {data:authData,error}=await mpDb.auth.signInWithPassword({email,password});
+  if(btn){btn.disabled=false;btn.textContent='Entrar';}
+  if(error){document.getElementById('adminPass').value='';return alert('Não foi possível entrar. Confira o e-mail e a senha cadastrados no Supabase.');}
+  mpAdminSession=authData.session;
+  document.getElementById('adminPass').value='';
+  await mpLoadRemoteSettings();
+  show('admin');
+  loadAdmin();
+  await mpLoadOrders();
+}
+async function logout(){
+  mpAdminSession=null;
+  await mpDb.auth.signOut();
+  document.getElementById('adminPass').value='';
+  show('menu');
+}
+async function sendOrder(){
+  if(!cart.length)return alert('Adicione pelo menos um item.');
+  let name=document.getElementById('customer').value.trim();
+  if(!name)return alert('Informe seu nome.');
+  let fulfill=document.getElementById('fulfillment').value,addr=document.getElementById('address').value.trim();
+  if(fulfill==='Entrega'&&!addr)return alert('Informe o endereço para entrega.');
+  let pay=document.getElementById('payment').value;
+  if(pay==='Pix'&&!settings.pix)return alert('A loja ainda não cadastrou a chave Pix. Entre em contato pelo WhatsApp.');
+  if(pay==='Pix'&&!document.getElementById('pixPaidConfirm').checked)return alert('Faça o pagamento via Pix e marque a confirmação antes de enviar o pedido.');
+  let msg=`🍇 *NOVO PEDIDO — MP ESQUINA DO AÇAÍ*\n*Cliente:* ${name}\n*Contato:* ${document.getElementById('phone').value}\n*Recebimento:* ${fulfill}${fulfill==='Entrega'?' — '+addr:''}\n\n*ITENS:*\n`;
+  cart.forEach((x,i)=>{msg+=`\n${i+1}) ${x.qty}x ${x.size} — ${(x.flavors||[x.flavor]).filter(Boolean).join(' + ')} (${money(x.unit)} cada)\nAcompanhamentos: ${x.selected.toppings.join(', ')||'—'}\nFrutas: ${x.selected.fruits.join(', ')||'—'}\nCaldas: ${x.selected.sauces.join(', ')||'—'}\nAdicionais: ${(x.selected.addons||[]).map(addonLabel).join(', ')||'—'}${x.note?'\nObs.: '+x.note:''}`});
+  msg+=`\n\n*TOTAL: ${money(total())}*\n*Pagamento:* ${pay}${pay==='Dinheiro'?' — '+(document.getElementById('change').value||'sem troco informado'):''}\n*Observações:* ${document.getElementById('orderNote').value||'—'}`;
+  if(pay==='Pix')msg+=`\n*Chave Pix da loja:* ${settings.pix}`;
+  if(pay==='Pix'&&settings.ton)msg+=`\n*Link Ton (opcional):* ${settings.ton}`;
+  const waUrl='https://wa.me/'+settings.wa+'?text='+encodeURIComponent(msg);
+  const waWindow=window.open('about:blank','_blank');
+  const orderPayload={customer_name:name,total:total(),status:'Recebido',details:{summary:msg,phone:document.getElementById('phone').value,fulfillment:fulfill,address:addr,payment:pay,items:cart,order_note:document.getElementById('orderNote').value}};
+  const {error}=await mpDb.from('orders').insert(orderPayload);
+  if(error){if(waWindow)waWindow.close();console.error(error);return alert('Não foi possível registrar seu pedido. Verifique sua conexão e tente novamente.');}
+  if(waWindow)waWindow.location=waUrl;else alert('Pedido registrado! Abra o WhatsApp para enviar a mensagem à loja.');
+  cart=[];editingCartIndex=-1;document.querySelector('#menu .row button.primary').textContent='Adicionar ao carrinho';document.getElementById('count').textContent='0';document.getElementById('pixPaidConfirm').checked=false;show('menu');
+}
+async function saveSettings(){
+  settings.shopName=document.getElementById('shopName').value.trim()||'MP Esquina do Açaí';
+  settings.shopPhrase=document.getElementById('shopPhrase').value.trim();
+  document.getElementById('shopTitle').textContent=settings.shopName;document.getElementById('shopTagline').textContent=settings.shopPhrase;document.title=settings.shopName+' | Pedidos';
+  settings.wa=document.getElementById('waNumber').value.replace(/\D/g,'');settings.ton=document.getElementById('tonLink').value.trim();settings.pix=document.getElementById('pixKey').value.trim();
+  persist();await mpSaveRemote();alert('Configurações salvas e sincronizadas.');togglePayment();
+}
+async function saveMenu(){
+  ['flavors','toppings','fruits','sauces'].forEach(k=>{let raw=document.getElementById('edit'+k[0].toUpperCase()+k.slice(1)).value;data[k]=raw.split(',').map(x=>x.trim()).filter(Boolean)});
+  persist();await mpSaveRemote();renderAll();alert('Cardápio atualizado e sincronizado.');
+}
+async function saveSizes(){
+  const updated=data.sizes.map((s,i)=>({id:document.getElementById('n'+i).value.trim(),price:Math.max(0,+document.getElementById('p'+i).value||0),toppings:Math.max(0,+document.getElementById('t'+i).value||0),fruits:Math.max(0,+document.getElementById('f'+i).value||0),sauces:Math.max(0,+document.getElementById('s'+i).value||0)}));
+  if(updated.some(s=>!s.id))return alert('Dê um nome para todos os tamanhos.');if(new Set(updated.map(s=>s.id.toLowerCase())).size!==updated.length)return alert('Os nomes dos tamanhos precisam ser diferentes.');
+  data.sizes=updated;persist();size=data.sizes.find(s=>s.id===size.id)||data.sizes[0];await mpSaveRemote();renderAll();renderSizeAdmin();alert('Tamanhos e preços atualizados e sincronizados.');
+}
+async function saveExtras(){settings.extra=+document.getElementById('extraPrice').value;settings.pacoca=+document.getElementById('pacocaPrice').value;settings.sauce=+document.getElementById('saucePrice').value;persist();await mpSaveRemote();alert('Valores extras salvos e sincronizados.');}
+async function renderOrders(){
+  if(mpAdminSession){await mpLoadOrders();return;}
+  document.getElementById('ordersList').innerHTML='Entre no ADM para consultar os pedidos.';
+}
+// Carrega as configurações compartilhadas ao abrir o app.
+mpDb.auth.getSession().then(({data})=>{mpAdminSession=data.session||null;});
+mpLoadRemoteSettings().catch(err=>console.error('Falha na inicialização do Supabase:',err));
+
+</script></body></html>
