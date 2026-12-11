@@ -192,8 +192,19 @@ async function sendOrder(){
   const waUrl='https://wa.me/'+settings.wa+'?text='+encodeURIComponent(msg);
   const waWindow=window.open('about:blank','_blank');
   const orderPayload={customer_name:name,total:total(),status:'Recebido',details:{summary:msg,phone:document.getElementById('phone').value,fulfillment:fulfill,address:addr,payment:pay,items:cart,order_note:document.getElementById('orderNote').value}};
-  const {error}=await mpDb.from('orders').insert(orderPayload);
-  if(error){if(waWindow)waWindow.close();console.error(error);return alert('Não foi possível registrar seu pedido. Verifique sua conexão e tente novamente.');}
+  try{
+    const {error}=await mpDb.from('orders').insert(orderPayload);
+    if(error){
+      if(waWindow)waWindow.close();
+      console.error('Erro Supabase ao registrar pedido:',error);
+      const extra=[error.code,error.message,error.details,error.hint].filter(Boolean).join('\n');
+      return alert('O Supabase recusou o pedido. Envie esta mensagem para conferirmos:\n'+(extra||'Erro sem detalhes retornados.'));
+    }
+  }catch(error){
+    if(waWindow)waWindow.close();
+    console.error('Falha de conexão ao registrar pedido:',error);
+    return alert('Não foi possível falar com o Supabase. Confira a conexão e tente novamente.\nDetalhe: '+(error?.message||String(error)));
+  }
   if(waWindow)waWindow.location=waUrl;else alert('Pedido registrado! Abra o WhatsApp para enviar a mensagem à loja.');
   cart=[];editingCartIndex=-1;document.querySelector('#menu .row button.primary').textContent='Adicionar ao carrinho';document.getElementById('count').textContent='0';document.getElementById('pixPaidConfirm').checked=false;show('menu');
 }
