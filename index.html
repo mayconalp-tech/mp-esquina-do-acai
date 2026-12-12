@@ -135,8 +135,14 @@ function saveSettings(){settings.shopName=document.getElementById('shopName').va
 function renderPdvOptions(){
  const sel=document.getElementById('pdvSize');
  if(!sel)return;
- sel.innerHTML=data.sizes.map((x,i)=>`<option value="${i}">${escapeHtml(x.id)} — ${money(x.price)}</option>`).join('');
- const p=document.getElementById('pdvPrice');if(p&&!p.dataset.edited){p.value=data.sizes[0]?.price||0;}
+ // Recupera os tamanhos padrão se houver dados antigos/incompletos salvos no navegador.
+ if(!Array.isArray(data.sizes)||!data.sizes.length){
+   data.sizes=defaults.sizes.map(x=>({...x}));
+   persist();
+ }
+ sel.innerHTML='<option value="">Selecione o tamanho</option>'+data.sizes.map((x,i)=>`<option value="${i}">${escapeHtml(x.id)} — ${money(x.price)}</option>`).join('');
+ if(data.sizes.length)sel.value='0';
+ const p=document.getElementById('pdvPrice');if(p&&!p.dataset.edited){p.value=data.sizes[0]?.price??0;}
  updatePdvTotal();
 }
 function updatePdvTotal(){const q=Math.max(1,Number(document.getElementById('pdvQty')?.value||1));const p=Math.max(0,Number(document.getElementById('pdvPrice')?.value||0));const t=q*p;const out=document.getElementById('pdvTotal');if(out)out.textContent=money(t);return t;}
