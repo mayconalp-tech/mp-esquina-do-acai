@@ -44,7 +44,7 @@
 .settings-fold-body{padding:9px}
 .settings-fold-body>.card{border:0;box-shadow:none;padding:5px}
 
-.orders-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.orders-tabs button{flex:1;min-width:105px}.orders-tabs button.active{background:var(--purple);color:#fff}.orders-alert{animation:mpBlink 1s infinite}.orders-alert::after{content:' •';color:#d00;font-weight:900}@keyframes mpBlink{50%{opacity:.35}}.admin-bottom-nav{position:fixed;z-index:9000;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;box-shadow:0 -5px 20px #0002;display:flex;justify-content:space-around;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));gap:6px}.admin-bottom-nav button{flex:1;border-radius:14px;padding:10px 4px;font-size:12px}.admin-bottom-nav.hidden{display:none!important}body{padding-bottom:70px}
+.orders-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.orders-tabs button{flex:1;min-width:105px}.orders-tabs button.active{background:var(--purple);color:#fff}.orders-alert{animation:mpBlink 1s infinite}.orders-alert::after{content:' •';color:#d00;font-weight:900}@keyframes mpBlink{50%{opacity:.35}}.admin-bottom-nav{position:fixed;z-index:9000;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;box-shadow:0 -5px 20px #0002;display:flex;justify-content:space-around;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));gap:6px}.admin-bottom-nav button{flex:1;border-radius:14px;padding:10px 4px;font-size:12px}.admin-bottom-nav.hidden{display:none!important}body{padding-bottom:70px}.admin button:not(.danger):not(.green){background:#321044!important;color:#fff!important;padding:12px 16px!important;min-height:44px;font-size:14px}.admin button.green{padding:12px 16px!important;min-height:44px}.cash-action{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px}.cash-action b{font-size:18px}.cash-action span{font-size:12px;opacity:.9}.cash-summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.cash-summary-head h3{margin:0!important;flex:1}.cash-summary-head button{white-space:nowrap}.pdv-sales-list details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0}.pdv-sales-list summary{cursor:pointer;color:var(--purple);font-weight:800}.pdv-sales-list .order-details{white-space:pre-wrap;background:#faf7fc;border-radius:9px;padding:10px;margin-top:8px;font-size:13px}
 </style></head>
 <body class="mp-app">
 <section id="homeChoice" class="entry-screen">
@@ -76,8 +76,8 @@
 
 <section id="pdv" class="hidden admin"><div class="section"><div class="row"><h2>PDV • Caixa</h2><button class="light smallbtn" onclick="show('admin')">Menu geral</button></div>
 <div class="card"><h3>Abertura de caixa</h3><p class="muted">Informe o valor em dinheiro disponível no início do expediente. Você pode editar e salvar novamente quando precisar.</p><div class="field"><label>Valor de abertura (R$)</label><input id="cashOpening" type="number" min="0" step="0.01" value="0"></div><button type="button" class="primary" onclick="saveCashOpening()">Salvar / atualizar abertura</button><p class="muted" id="cashOpeningStatus">Abertura ainda não informada hoje.</p></div>
-<div class="card" style="margin-top:12px"><h3>Resumo do caixa de hoje</h3><div class="cash-metrics"><div class="cash-metric"><span>Abertura de caixa</span><b id="cashOpeningValue">R$ 0,00</b></div><div class="cash-metric"><span>Vendas no PDV</span><b id="pdvToday">R$ 0,00</b></div><div class="cash-metric"><span>Pedidos online</span><b id="onlineToday">R$ 0,00</b></div><div class="cash-metric"><span>Total do dia</span><b id="allToday">R$ 0,00</b></div><div class="cash-metric"><span>Quantidade de vendas</span><b id="salesCount">0</b></div></div><p class="muted">Resumo calculado pelos pedidos registrados hoje no sistema.</p><button class="light smallbtn" onclick="refreshCash()">Atualizar resumo</button></div>
-<div class="card" style="margin-top:12px"><h3>Registrar venda no balcão</h3>
+<div class="card" style="margin-top:12px"><div class="cash-summary-head"><h3>Resumo do caixa de hoje</h3><button type="button" class="primary" onclick="togglePdvSaleForm()">＋ Registrar venda no balcão</button></div><div class="cash-metrics"><div class="cash-metric"><span>Abertura de caixa</span><b id="cashOpeningValue">R$ 0,00</b></div><button type="button" class="cash-metric cash-action" onclick="showPdvSales()"><span>Vendas no PDV</span><b id="pdvToday">R$ 0,00</b><span>Ver vendas ›</span></button><button type="button" class="cash-metric cash-action" onclick="showOnlineOrders()"><span>Pedidos online</span><b id="onlineToday">R$ 0,00</b><span>Ver pedidos ›</span></button><div class="cash-metric"><span>Total do dia</span><b id="allToday">R$ 0,00</b></div><div class="cash-metric"><span>Quantidade de vendas</span><b id="salesCount">0</b></div></div><p class="muted">Resumo calculado pelos pedidos registrados hoje no sistema.</p><button class="light smallbtn" onclick="refreshCash()">Atualizar resumo</button></div>
+<div id="pdvSaleForm" class="card hidden" style="margin-top:12px"><h3>Registrar venda no balcão</h3>
 <div class="field"><label>Nome do cliente (opcional)</label><input id="pdvCustomer" placeholder="Cliente balcão"></div>
 <div class="field"><label>Produto / tamanho</label><button type="button" class="pdv-picker-trigger" id="pdvSizeLabel" onclick="openPdvPicker('sizes')">Escolher tamanho</button><select id="pdvSize" class="hidden"><option value="">Carregando tamanhos...</option></select></div>
 <div class="field"><label>Sabores (selecione até 2)</label><button type="button" class="pdv-picker-trigger" id="pdvFlavorsLabel" onclick="openPdvPicker('flavors')">Escolher sabores</button><select id="pdvFlavors" class="hidden" multiple></select></div>
@@ -90,8 +90,9 @@
 <div class="field"><label>Observação</label><input id="pdvNote" placeholder="Opcional"></div>
 <div class="row"><b>Total da venda</b><strong class="price" id="pdvTotal">R$ 0,00</strong></div>
 <button class="green" style="width:100%;margin-top:12px" onclick="registerPdvSale()">Registrar venda</button>
-</div></div></section>
+</div></div></div></section>
 <div id="pdvPickerModal" class="pdv-picker-backdrop hidden" onclick="if(event.target===this)closePdvPicker()"><div class="pdv-picker-panel"><div class="row"><h3 id="pdvPickerTitle">Escolha</h3><button type="button" class="light smallbtn" onclick="closePdvPicker()">Fechar</button></div><div id="pdvPickerOptions" class="pdv-picker-options"></div><button type="button" id="pdvPickerDone" class="primary" style="width:100%;margin-top:12px" onclick="closePdvPicker()">Confirmar seleção</button></div></div>
+<section id="pdvSalesPage" class="hidden admin"><div class="section"><div class="row"><h2>Vendas no PDV</h2><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div id="pdvSalesList" class="pdv-sales-list"></div></div></section>
 <section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Pedidos</h2><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div class="orders-tabs"><button id="tabArrived" class="primary active" onclick="setOrderTab('arrived')">Chegou agora <span id="arrivedCount"></span></button><button id="tabPreparing" class="light" onclick="setOrderTab('preparing')">Em preparação</button><button id="tabFinished" class="light" onclick="setOrderTab('finished')">Finalizados</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
 </main><nav id="adminBottomNav" class="admin-bottom-nav hidden"><button class="light" onclick="show('pdv')">🧾 PDV</button><button id="bottomOrdersBtn" class="light" onclick="show('ordersPage')">📋 Pedidos</button><button class="light" onclick="show('admin')">⚙️ Configurações</button></nav><div class="footer">MP Esquina do Açaí • O melhor que tá tendo é aqui!</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -106,7 +107,7 @@ let cart=[],orders=JSON.parse(localStorage.getItem('mpOrders')||'[]'),size=data.
 const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function persist(){localStorage.setItem('mpData',JSON.stringify(data));localStorage.setItem('mpSettings',JSON.stringify(settings));localStorage.setItem('mpOrders',JSON.stringify(orders))}
 function show(id){
-  const ids=['homeChoice','menu','cart','adminLogin','admin','pdv','ordersPage'];
+  const ids=['homeChoice','menu','cart','adminLogin','admin','pdv','ordersPage','pdvSalesPage'];
   ids.forEach(x=>{const el=document.getElementById(x);if(el)el.classList.toggle('hidden',x!==id)});
   const header=document.getElementById('storeHeader');
   const toolbar=document.querySelector('.toolbar');
@@ -115,12 +116,12 @@ function show(id){
   if(header)header.classList.toggle('hidden',!clientVisible);
   if(toolbar)toolbar.classList.toggle('hidden',!clientVisible);
   if(footer)footer.classList.toggle('hidden',id==='homeChoice');
-  const nav=document.getElementById('adminBottomNav');if(nav)nav.classList.toggle('hidden',!['admin','pdv','ordersPage'].includes(id));
+  const nav=document.getElementById('adminBottomNav');if(nav)nav.classList.toggle('hidden',!['admin','pdv','ordersPage','pdvSalesPage'].includes(id));
   if(id!=='adminLogin'){const pass=document.getElementById('adminPass');if(pass)pass.value='';}
   document.querySelectorAll('.toolbar [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
   if(id==='cart'){renderCart();window.scrollTo({top:0,behavior:'smooth'});}
   if(id==='ordersPage'){renderOrders();window.scrollTo({top:0,behavior:'smooth'});}
-  if(id==='pdv'){renderPdvOptions();refreshCash();window.scrollTo({top:0,behavior:'smooth'});}
+  if(id==='pdv'){renderPdvOptions();refreshCash();window.scrollTo({top:0,behavior:'smooth'});} if(id==='pdvSalesPage'){renderPdvSales();window.scrollTo({top:0,behavior:'smooth'});}
   if(id==='admin'){loadAdmin();window.scrollTo({top:0,behavior:'smooth'});}
 }
 function enterClient(){show('menu')}
@@ -228,6 +229,10 @@ function refreshCash(){
  const put=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
  put('pdvToday',money(sum(pdv)));put('onlineToday',money(sum(online)));put('allToday',money(sum(list)));put('salesCount',String(list.length));loadCashOpening();
 }
+function togglePdvSaleForm(){const el=document.getElementById('pdvSaleForm');if(el)el.classList.toggle('hidden');if(el&&!el.classList.contains('hidden')){renderPdvOptions();el.scrollIntoView({behavior:'smooth',block:'start'});}}
+function showPdvSales(){show('pdvSalesPage');}
+function showOnlineOrders(){activeOrderTab='arrived';show('ordersPage');setOrderTab('arrived');}
+function renderPdvSales(){const box=document.getElementById('pdvSalesList');if(!box)return;const sales=orders.filter(o=>o.channel==='PDV').slice().sort((a,b)=>new Date(b.date)-new Date(a.date));if(!sales.length){box.innerHTML='<p class="muted">Ainda não há vendas registradas no PDV.</p>';return;}const groups={};sales.forEach(o=>{const day=String(o.date||'Sem data').split(',')[0];(groups[day]||(groups[day]=[])).push(o);});box.innerHTML=Object.entries(groups).map(([day,items])=>`<div class="orders-date">${escapeHtml(day)} • ${items.length} venda(s) • ${money(items.reduce((n,o)=>n+Number(o.total||0),0))}</div>${items.map(o=>`<details><summary>${escapeHtml(o.name||'Cliente balcão')} • ${money(o.total||0)}</summary><div class="muted">${escapeHtml(o.date||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div></details>`).join('')}`).join('');}
 async function registerPdvSale(){
  if(!mpAdminSession)return alert('Entre no ADM para registrar vendas.');
  const idx=Number(document.getElementById('pdvSize').value);const product=data.sizes[idx];
@@ -244,7 +249,7 @@ async function registerPdvSale(){
  orders.unshift({id:row.id,date:new Date(row.created_at).toLocaleString('pt-BR'),name:row.customer_name,total:Number(row.total),status:row.status,phone:'',summary:details.summary,channel:'PDV'});
  localStorage.setItem('mpOrders',JSON.stringify(orders));
  ['pdvCustomer','pdvNote'].forEach(id=>document.getElementById(id).value='');['pdvFlavors','pdvToppings','pdvFruits','pdvSauces'].forEach(id=>{const el=document.getElementById(id);[...el.options].forEach(o=>o.selected=false)});
- document.getElementById('pdvQty').value='1';document.getElementById('pdvPrice').dataset.edited='';document.getElementById('pdvPrice').value=product.price;updatePdvTotal();refreshCash();alert('Venda registrada no caixa!');
+ document.getElementById('pdvQty').value='1';document.getElementById('pdvPrice').dataset.edited='';document.getElementById('pdvPrice').value=product.price;updatePdvTotal();refreshCash();renderPdvSales();alert('Venda registrada no caixa!');
 }
 document.addEventListener('input',e=>{if(e.target?.id==='pdvQty'||e.target?.id==='pdvPrice'){if(e.target.id==='pdvPrice')e.target.dataset.edited='1';updatePdvTotal();}});
 document.getElementById('pdvSize')?.addEventListener('change',e=>{const item=data.sizes[Number(e.target.value)];const p=document.getElementById('pdvPrice');if(item&&p){p.value=item.price;p.dataset.edited='';}updatePdvPickerLabels();updatePdvTotal();});
@@ -328,8 +333,9 @@ function mpRenderOrdersLocal(){
  if(!filtered.length){list.innerHTML=activeOrderTab==='arrived'?'Nenhum pedido aguardando aceitação.':activeOrderTab==='preparing'?'Nenhum pedido em preparação.':'Nenhum pedido finalizado.';return;}
  list.innerHTML=filtered.map(o=>{const id=String(o.id).replace(/'/g,'');let actions='';if(activeOrderTab==='arrived')actions=`<button type="button" class="green smallbtn" onclick="mpOrderAction('${id}','accept')">Aceitar</button><button type="button" class="danger smallbtn" onclick="mpOrderAction('${id}','reject')">Rejeitar</button>`;else if(activeOrderTab==='preparing')actions=`<button type="button" class="green smallbtn" onclick="mpOrderAction('${id}','finish')">Finalizar pedido</button>`;return `<details class="order-card"><summary>${escapeHtml(o.name||'Cliente')} • ${money(o.total||0)} <span class="pill">${escapeHtml(o.status||'Recebido')}</span></summary><div class="muted">${escapeHtml(o.date||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div><div class="cart-edit-actions">${actions}<button type="button" class="danger smallbtn" onclick="mpDeleteOrder('${id}')">Excluir pedido</button></div></details>`}).join('');
 }
-function mpPlayNewOrderAlert(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();[0,0.22,0.44].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=i===1?880:660;g.gain.setValueAtTime(.001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.18,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.16);o.start(c.currentTime+t);o.stop(c.currentTime+t+.17)});setTimeout(()=>c.close(),1200);}catch(e){console.warn('Áudio indisponível até interação com a página',e)}}
-let mpOrderChannel=null;
+function mpPlayNewOrderAlert(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!mpAlertAudio)mpAlertAudio=new C();const c=mpAlertAudio;if(c.state==='suspended'){c.resume().then(()=>mpPlayNewOrderAlert());return;}[0,0.24,0.48].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=i===1?988:784;g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.22,c.currentTime+t+.025);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.2);o.start(c.currentTime+t);o.stop(c.currentTime+t+.21);});}catch(e){console.warn('Áudio indisponível:',e)}}
+let mpOrderChannel=null;let mpAlertAudio=null;
+function mpUnlockOrderAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return; if(!mpAlertAudio)mpAlertAudio=new C();if(mpAlertAudio.state==='suspended')mpAlertAudio.resume();}catch(e){console.warn('Não foi possível ativar o áudio:',e)}}
 function mpStartOrderRealtime(){if(!mpAdminSession||mpOrderChannel)return;mpOrderChannel=mpDb.channel('mp-orders-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},async payload=>{mpPlayNewOrderAlert();await mpLoadOrders();const tab=document.getElementById('tabArrived');if(tab)tab.classList.add('orders-alert');}).subscribe();}
 async function mpOrderAction(orderId,stage){
  const order=orders.find(o=>String(o.id)===String(orderId));if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
@@ -347,6 +353,7 @@ async function mpOrderAction(orderId,stage){
 }
 async function changeAdminPassword(){if(!mpAdminSession)return alert('Entre no ADM novamente para alterar a senha.');const a=document.getElementById('newAdminPassword').value,b=document.getElementById('confirmAdminPassword').value;if(a.length<6)return alert('A nova senha precisa ter pelo menos 6 caracteres.');if(a!==b)return alert('As senhas não coincidem.');const {error}=await mpDb.auth.updateUser({password:a});if(error){console.error(error);return alert('Não foi possível alterar a senha: '+error.message);}document.getElementById('newAdminPassword').value='';document.getElementById('confirmAdminPassword').value='';alert('Senha administrativa alterada com sucesso.');}
 async function login(){
+  mpUnlockOrderAudio();
   const email='maycon.alp@gmail.com';
   const password=document.getElementById('adminPass').value;
   if(!password)return alert('Digite a senha administrativa.');
