@@ -90,7 +90,7 @@
 <div class="field"><label>Frutas</label><button type="button" class="pdv-picker-trigger" id="pdvFruitsLabel" onclick="openPdvPicker('fruits')">Escolher frutas</button><select id="pdvFruits" class="hidden" multiple></select></div>
 <div class="field"><label>Caldas</label><button type="button" class="pdv-picker-trigger" id="pdvSaucesLabel" onclick="openPdvPicker('sauces')">Escolher caldas</button><select id="pdvSauces" class="hidden" multiple></select></div>
 <div class="field"><label>Quantidade</label><input id="pdvQty" type="number" min="1" step="1" value="1"></div>
-<div class="field"><label>Valor unitário (R$)</label><input id="pdvPrice" type="number" min="0" step="0.01"></div>
+<!-- Preço unitário calculado automaticamente pelo tamanho selecionado; campo oculto para manter os cálculos da venda. --><input id="pdvPrice" type="hidden" value="0">
 <div class="field"><label>Pagamento</label><select id="pdvPayment"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select></div>
 <div class="field"><label>Observação</label><input id="pdvNote" placeholder="Opcional"></div>
 <div class="row"><b>Total da venda</b><strong class="price" id="pdvTotal">R$ 0,00</strong></div>
