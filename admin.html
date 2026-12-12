@@ -462,9 +462,30 @@ async function mpDeleteOrder(orderId){
   }catch(err){console.error('Falha inesperada ao excluir pedido:',err);alert('Falha ao excluir pedido: '+(err?.message||String(err)));}
 }
 
-// Carrega as configurações compartilhadas ao abrir o app.
-mpDb.auth.getSession().then(async ({data})=>{mpAdminSession=data.session||null;if(mpAdminSession){await mpLoadOrders();mpStartOrderRealtime();document.addEventListener('pointerdown',()=>{if(mpAdminSession)mpUnlockOrderAudio();},{once:true});document.addEventListener('keydown',()=>{if(mpAdminSession)mpUnlockOrderAudio();},{once:true});}});
-mpLoadRemoteSettings().catch(err=>console.error('Falha na inicialização do Supabase:',err));
-show('adminLogin');
+// Restaura a sessão administrativa salva pelo Supabase neste navegador.
+// Fechar a aba ou o navegador não encerra a sessão; apagar os dados do site
+// ou clicar em Sair exige autenticação novamente.
+(async()=>{
+  try{
+    const {data,error}=await mpDb.auth.getSession();
+    if(error)throw error;
+    mpAdminSession=data.session||null;
+    await mpLoadRemoteSettings();
+    if(mpAdminSession){
+      show('pdv');
+      loadAdmin();
+      await mpLoadOrders();
+      mpStartOrderRealtime();
+      document.addEventListener('pointerdown',()=>{if(mpAdminSession)mpUnlockOrderAudio();},{once:true});
+      document.addEventListener('keydown',()=>{if(mpAdminSession)mpUnlockOrderAudio();},{once:true});
+    }else{
+      show('adminLogin');
+    }
+  }catch(err){
+    console.error('Falha ao restaurar a sessão administrativa:',err);
+    mpAdminSession=null;
+    show('adminLogin');
+  }
+})();
 
 </script></body></html>
