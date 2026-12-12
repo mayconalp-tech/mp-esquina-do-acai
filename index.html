@@ -25,6 +25,16 @@
 .entry-btn{width:100%;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;gap:2px 10px;margin:12px 0;padding:16px;background:var(--purple);color:#fff;border-radius:16px}
 .entry-btn>span{grid-row:1/3;font-size:27px;text-align:center}.entry-btn b{font-size:17px}.entry-btn small{font-size:12px;font-weight:500;color:#eee2f5}.admin-entry{background:var(--deep);border:2px solid var(--green)}
 .mp-subnav{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px}.mp-subnav button{flex:1;min-width:105px}.cash-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cash-metric{background:#f4edf8;border-radius:12px;padding:12px}.cash-metric b{display:block;color:var(--green);font-size:20px}.cash-metric span{font-size:12px;color:var(--muted)}
+
+.pdv-picker-trigger{width:100%;text-align:left;background:#fff;border:1px solid #d9cadd;color:var(--purple);padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.pdv-picker-trigger:after{content:'⌄';font-size:20px;color:var(--green)}
+.pdv-picker-backdrop{position:fixed;inset:0;background:#16082099;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.pdv-picker-panel{width:min(100%,560px);max-height:82vh;overflow:auto;background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 50px #16082055}
+.pdv-picker-panel h3{margin:0;color:var(--purple)}.pdv-picker-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.pdv-picker-option{background:#f5eff8;border:1px solid #e1d3e8;color:var(--deep);padding:12px 9px;border-radius:12px;text-align:left}
+.pdv-picker-option.active{background:#4b176d;color:#fff;border:2px solid #70a83b}
+.pdv-picker-option small{display:block;opacity:.85;margin-top:3px}
+@media(min-width:650px){.pdv-picker-backdrop{align-items:center}.pdv-picker-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body class="mp-app">
 <section id="homeChoice" class="entry-screen">
@@ -54,16 +64,16 @@
 <div class="section"><div class="card"><h3>Gerenciar cardápio</h3><p class="muted">Edite a lista de sabores, acompanhamentos, frutas e caldas. Separe os nomes por vírgula.</p><div class="field"><label>Sabores</label><textarea id="editFlavors" rows="3"></textarea></div><div class="field"><label>Acompanhamentos</label><textarea id="editToppings" rows="3"></textarea></div><div class="field"><label>Frutas</label><textarea id="editFruits" rows="2"></textarea></div><div class="field"><label>Caldas</label><textarea id="editSauces" rows="2"></textarea></div><button class="primary" onclick="saveMenu()">Salvar cardápio</button></div></div>
 <div class="section"><div class="card"><h3>Preços e regras dos tamanhos</h3><p class="muted">H1/H2 permitem acompanhamentos e frutas livres, com até 2 caldas incluídas.</p><div id="sizeAdmin"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="light smallbtn" onclick="addSize()">+ Adicionar tamanho</button><button class="primary" onclick="saveSizes()">Salvar tamanhos</button></div><div class="field"><label>Preço de acompanhamento extra (R$)</label><input id="extraPrice" type="number" step=".01" value="2"></div><div class="field"><label>Preço de paçoca extra (R$)</label><input id="pacocaPrice" type="number" step=".01" value="1"></div><div class="field"><label>Preço de calda extra (R$)</label><input id="saucePrice" type="number" step=".01" value="2"></div><button class="primary" onclick="saveExtras()">Salvar valores extras</button></div></div><div class="section"><div class="card"><h3>Pedidos desta sessão/dispositivo</h3><button type="button" class="light orders-open" onclick="show('ordersPage')"><span>Ver todos os pedidos</span><span>➜</span></button></div></div></section>
 
-<section id="pdv" class="hidden admin"><div class="section"><div class="row"><h2>PDV • Caixa</h2><button class="light smallbtn" onclick="show('homeChoice')">Voltar pra interface</button></div>
+<section id="pdv" class="hidden admin"><div class="section"><div class="row"><h2>PDV • Caixa</h2><button class="light smallbtn" onclick="show('admin')">Menu geral</button></div>
 <div class="card"><h3>Abertura de caixa</h3><p class="muted">Informe o valor em dinheiro disponível no início do expediente. Você pode editar e salvar novamente quando precisar.</p><div class="field"><label>Valor de abertura (R$)</label><input id="cashOpening" type="number" min="0" step="0.01" value="0"></div><button type="button" class="primary" onclick="saveCashOpening()">Salvar / atualizar abertura</button><p class="muted" id="cashOpeningStatus">Abertura ainda não informada hoje.</p></div>
 <div class="card" style="margin-top:12px"><h3>Resumo do caixa de hoje</h3><div class="cash-metrics"><div class="cash-metric"><span>Abertura de caixa</span><b id="cashOpeningValue">R$ 0,00</b></div><div class="cash-metric"><span>Vendas no PDV</span><b id="pdvToday">R$ 0,00</b></div><div class="cash-metric"><span>Pedidos online</span><b id="onlineToday">R$ 0,00</b></div><div class="cash-metric"><span>Total do dia</span><b id="allToday">R$ 0,00</b></div><div class="cash-metric"><span>Quantidade de vendas</span><b id="salesCount">0</b></div></div><p class="muted">Resumo calculado pelos pedidos registrados hoje no sistema.</p><button class="light smallbtn" onclick="refreshCash()">Atualizar resumo</button></div>
 <div class="card" style="margin-top:12px"><h3>Registrar venda no balcão</h3>
 <div class="field"><label>Nome do cliente (opcional)</label><input id="pdvCustomer" placeholder="Cliente balcão"></div>
-<div class="field"><label>Produto / tamanho</label><select id="pdvSize"><option value="">Carregando tamanhos...</option></select></div>
-<div class="field"><label>Sabores (selecione até 2)</label><select id="pdvFlavors" multiple size="4"></select><small class="muted">No celular, toque para selecionar. Para escolher mais de um, mantenha pressionado.</small></div>
-<div class="field"><label>Acompanhamentos</label><select id="pdvToppings" multiple size="4"></select></div>
-<div class="field"><label>Frutas</label><select id="pdvFruits" multiple size="3"></select></div>
-<div class="field"><label>Caldas</label><select id="pdvSauces" multiple size="3"></select></div>
+<div class="field"><label>Produto / tamanho</label><button type="button" class="pdv-picker-trigger" id="pdvSizeLabel" onclick="openPdvPicker('sizes')">Escolher tamanho</button><select id="pdvSize" class="hidden"><option value="">Carregando tamanhos...</option></select></div>
+<div class="field"><label>Sabores (selecione até 2)</label><button type="button" class="pdv-picker-trigger" id="pdvFlavorsLabel" onclick="openPdvPicker('flavors')">Escolher sabores</button><select id="pdvFlavors" class="hidden" multiple></select></div>
+<div class="field"><label>Acompanhamentos</label><button type="button" class="pdv-picker-trigger" id="pdvToppingsLabel" onclick="openPdvPicker('toppings')">Escolher acompanhamentos</button><select id="pdvToppings" class="hidden" multiple></select></div>
+<div class="field"><label>Frutas</label><button type="button" class="pdv-picker-trigger" id="pdvFruitsLabel" onclick="openPdvPicker('fruits')">Escolher frutas</button><select id="pdvFruits" class="hidden" multiple></select></div>
+<div class="field"><label>Caldas</label><button type="button" class="pdv-picker-trigger" id="pdvSaucesLabel" onclick="openPdvPicker('sauces')">Escolher caldas</button><select id="pdvSauces" class="hidden" multiple></select></div>
 <div class="field"><label>Quantidade</label><input id="pdvQty" type="number" min="1" step="1" value="1"></div>
 <div class="field"><label>Valor unitário (R$)</label><input id="pdvPrice" type="number" min="0" step="0.01"></div>
 <div class="field"><label>Pagamento</label><select id="pdvPayment"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select></div>
@@ -71,6 +81,7 @@
 <div class="row"><b>Total da venda</b><strong class="price" id="pdvTotal">R$ 0,00</strong></div>
 <button class="green" style="width:100%;margin-top:12px" onclick="registerPdvSale()">Registrar venda</button>
 </div></div></section>
+<div id="pdvPickerModal" class="pdv-picker-backdrop hidden" onclick="if(event.target===this)closePdvPicker()"><div class="pdv-picker-panel"><div class="row"><h3 id="pdvPickerTitle">Escolha</h3><button type="button" class="light smallbtn" onclick="closePdvPicker()">Fechar</button></div><div id="pdvPickerOptions" class="pdv-picker-options"></div><button type="button" id="pdvPickerDone" class="primary" style="width:100%;margin-top:12px" onclick="closePdvPicker()">Confirmar seleção</button></div></div>
 <section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Todos os pedidos</h2><button type="button" class="light smallbtn" onclick="show('homeChoice')">Voltar pra interface</button><button type="button" class="primary smallbtn" onclick="show('admin')">Voltar ao ADM</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
 </main><div class="footer">MP Esquina do Açaí • O melhor que tá tendo é aqui!</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -150,7 +161,9 @@ async function saveSettings(){
  document.title=settings.shopName+' | Pedidos';
  persist();await mpSaveRemote();applyHeaderPhoto();alert('Configurações salvas e sincronizadas.');togglePayment();
 }
-function fillPdvSelect(id,items,placeholder){
+const pdvPickerConfig={sizes:{title:'Escolha o tamanho',id:'pdvSize',label:'pdvSizeLabel',multi:false},flavors:{title:'Escolha até 2 sabores',id:'pdvFlavors',label:'pdvFlavorsLabel',multi:true},toppings:{title:'Escolha os acompanhamentos',id:'pdvToppings',label:'pdvToppingsLabel',multi:true},fruits:{title:'Escolha as frutas',id:'pdvFruits',label:'pdvFruitsLabel',multi:true},sauces:{title:'Escolha as caldas',id:'pdvSauces',label:'pdvSaucesLabel',multi:true}};
+let activePdvPicker='';
+function fillPdvSelect(id,items){
  const el=document.getElementById(id);if(!el)return;
  const old=[...el.selectedOptions].map(o=>o.value);
  el.innerHTML=items.length?items.map((v,i)=>`<option value="${escapeHtml(String(v))}">${escapeHtml(String(v))}</option>`).join(''):`<option value="">Nenhuma opção cadastrada</option>`;
@@ -161,14 +174,37 @@ function renderPdvOptions(){
  const sel=document.getElementById('pdvSize');if(!sel)return;
  const old=sel.value;
  sel.innerHTML='<option value="">Selecione o tamanho</option>'+data.sizes.map((x,i)=>`<option value="${i}">${escapeHtml(x.id)} — ${money(x.price)}</option>`).join('');
- if(data.sizes.length){sel.value=(old!==''&&data.sizes[Number(old)])?old:'0';}
- fillPdvSelect('pdvFlavors',data.flavors,'Sabores');
- fillPdvSelect('pdvToppings',data.toppings,'Acompanhamentos');
- fillPdvSelect('pdvFruits',data.fruits,'Frutas');
- fillPdvSelect('pdvSauces',data.sauces,'Caldas');
+ sel.value=(old!==''&&data.sizes[Number(old)])?old:(data.sizes.length?'0':'');
+ fillPdvSelect('pdvFlavors',data.flavors);fillPdvSelect('pdvToppings',data.toppings);fillPdvSelect('pdvFruits',data.fruits);fillPdvSelect('pdvSauces',data.sauces);
  const p=document.getElementById('pdvPrice');if(p&&!p.dataset.edited){p.value=data.sizes[Number(sel.value)]?.price??0;}
- updatePdvTotal();
+ updatePdvPickerLabels();updatePdvTotal();
 }
+function updatePdvPickerLabels(){
+ const size=document.getElementById('pdvSize'),item=data.sizes[Number(size?.value)];
+ const sl=document.getElementById('pdvSizeLabel');if(sl)sl.textContent=item?`${item.id} — ${money(item.price)}`:'Escolher tamanho';
+ for(const [key,cfg] of Object.entries(pdvPickerConfig)){
+  if(key==='sizes')continue;const values=selectedValues(cfg.id);const el=document.getElementById(cfg.label);
+  if(el)el.textContent=values.length?values.join(', '):({flavors:'Escolher sabores',toppings:'Escolher acompanhamentos',fruits:'Escolher frutas',sauces:'Escolher caldas'}[key]);
+ }
+}
+function openPdvPicker(kind){
+ const cfg=pdvPickerConfig[kind];if(!cfg)return;activePdvPicker=kind;
+ document.getElementById('pdvPickerTitle').textContent=cfg.title;
+ const source=kind==='sizes'?data.sizes:kind==='flavors'?data.flavors:kind==='toppings'?data.toppings:kind==='fruits'?data.fruits:data.sauces;
+ const select=document.getElementById(cfg.id),chosen=[...select.selectedOptions].map(o=>o.value);
+ const box=document.getElementById('pdvPickerOptions');
+ box.innerHTML=source.length?source.map((v,i)=>{const value=kind==='sizes'?String(i):String(v);const title=kind==='sizes'?v.id:String(v);const sub=kind==='sizes'?money(v.price):'';return `<button type="button" class="pdv-picker-option ${chosen.includes(value)?'active':''}" data-value="${escapeHtml(value)}" onclick="togglePdvPickerOption(this)">${escapeHtml(title)}${sub?`<small>${sub}</small>`:''}</button>`}).join(''):'<p class="muted">Nenhuma opção cadastrada no momento.</p>';
+ document.getElementById('pdvPickerDone').classList.toggle('hidden',!cfg.multi);
+ document.getElementById('pdvPickerModal').classList.remove('hidden');
+}
+function togglePdvPickerOption(btn){
+ const cfg=pdvPickerConfig[activePdvPicker],sel=document.getElementById(cfg.id),value=btn.dataset.value;
+ if(!cfg.multi){sel.value=value;[...document.querySelectorAll('.pdv-picker-option')].forEach(x=>x.classList.toggle('active',x===btn));if(activePdvPicker==='sizes'){const item=data.sizes[Number(value)],price=document.getElementById('pdvPrice');if(item&&price){price.value=item.price;price.dataset.edited='';}updatePdvTotal();updatePdvPickerLabels();closePdvPicker();}return;}
+ const opt=[...sel.options].find(o=>o.value===value);if(!opt)return;
+ if(activePdvPicker==='flavors'&&!opt.selected&&selectedValues(cfg.id).length>=2)return alert('Escolha no máximo 2 sabores.');
+ opt.selected=!opt.selected;btn.classList.toggle('active',opt.selected);updatePdvPickerLabels();
+}
+function closePdvPicker(){document.getElementById('pdvPickerModal').classList.add('hidden');updatePdvPickerLabels();activePdvPicker='';}
 function selectedValues(id){const el=document.getElementById(id);return el?[...el.selectedOptions].map(o=>o.value).filter(Boolean):[];}
 function cashOpeningKey(){return 'mpCashOpening:'+new Date().toLocaleDateString('en-CA');}
 function loadCashOpening(){const val=localStorage.getItem(cashOpeningKey());const input=document.getElementById('cashOpening');const out=document.getElementById('cashOpeningValue');const status=document.getElementById('cashOpeningStatus');if(input)input.value=val??'0';if(out)out.textContent=money(Number(val||0));if(status)status.textContent=val===null?'Abertura ainda não informada hoje.':'Abertura salva hoje. Você pode editar o valor acima.';}
@@ -200,7 +236,7 @@ async function registerPdvSale(){
  document.getElementById('pdvQty').value='1';document.getElementById('pdvPrice').dataset.edited='';document.getElementById('pdvPrice').value=product.price;updatePdvTotal();refreshCash();alert('Venda registrada no caixa!');
 }
 document.addEventListener('input',e=>{if(e.target?.id==='pdvQty'||e.target?.id==='pdvPrice'){if(e.target.id==='pdvPrice')e.target.dataset.edited='1';updatePdvTotal();}});
-document.getElementById('pdvSize')?.addEventListener('change',e=>{const item=data.sizes[Number(e.target.value)];const p=document.getElementById('pdvPrice');if(item&&p){p.value=item.price;p.dataset.edited='';}updatePdvTotal();});
+document.getElementById('pdvSize')?.addEventListener('change',e=>{const item=data.sizes[Number(e.target.value)];const p=document.getElementById('pdvPrice');if(item&&p){p.value=item.price;p.dataset.edited='';}updatePdvPickerLabels();updatePdvTotal();});
 
 function saveMenu(){['flavors','toppings','fruits','sauces'].forEach(k=>{let raw=document.getElementById('edit'+k[0].toUpperCase()+k.slice(1)).value;data[k]=raw.split(',').map(x=>x.trim()).filter(Boolean)});persist();renderAll();alert('Cardápio atualizado.')}
 function saveSizes(){const updated=data.sizes.map((s,i)=>({id:document.getElementById('n'+i).value.trim(),price:Math.max(0,+document.getElementById('p'+i).value||0),toppings:Math.max(0,+document.getElementById('t'+i).value||0),fruits:Math.max(0,+document.getElementById('f'+i).value||0),sauces:Math.max(0,+document.getElementById('s'+i).value||0)}));if(updated.some(s=>!s.id))return alert('Dê um nome para todos os tamanhos.');if(new Set(updated.map(s=>s.id.toLowerCase())).size!==updated.length)return alert('Os nomes dos tamanhos precisam ser diferentes.');data.sizes=updated;persist();size=data.sizes.find(s=>s.id===size.id)||data.sizes[0];renderAll();renderSizeAdmin();alert('Tamanhos e preços atualizados.')}
