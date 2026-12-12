@@ -52,6 +52,9 @@
 .settings-fold-body>.card{border:0;box-shadow:none;padding:5px}
 
 .orders-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.orders-tabs button{flex:1;min-width:105px}.orders-tabs button.active{background:var(--purple);color:#fff}.order-card-pending{animation:mpBlink 1s infinite;border:2px solid #70a83b!important}@keyframes mpBlink{50%{opacity:.38}}.admin-bottom-nav{position:fixed;z-index:9000;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;box-shadow:0 -5px 20px #0002;display:flex;justify-content:space-around;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));gap:6px}.admin-bottom-nav button{flex:1;border-radius:14px;padding:13px 5px;min-height:54px;font-size:13px;background:#653080!important;color:#fff!important;font-weight:800;box-shadow:0 2px 7px #32104424;transition:background .15s,transform .15s,box-shadow .15s}.admin-bottom-nav button.active{background:#653080!important;color:#fff!important;transform:none;box-shadow:inset 0 0 0 2px #70a83b,0 2px 7px #32104424}.admin-bottom-nav.hidden{display:none!important}body{padding-bottom:70px}.cash-action{width:100%;text-align:left;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px}.cash-action-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700}.cash-action-title b{font-size:19px;line-height:1}.cash-action strong{font-size:18px}.cash-summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.cash-summary-head h3{margin:0!important;flex:1}.cash-summary-head button{white-space:nowrap}.pdv-sales-list details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0}.pdv-sales-list summary{cursor:pointer;color:var(--purple);font-weight:800}.pdv-sales-list .order-details{white-space:pre-wrap;background:#faf7fc;border-radius:9px;padding:10px;margin-top:8px;font-size:13px}
+
+/* Versão exclusiva do cliente: a entrada e as telas administrativas não aparecem. */
+#homeChoice,#adminLogin,#admin,#pdv,#ordersPage,#pdvSalesPage,#adminBottomNav{display:none!important}
 </style></head>
 <body class="mp-app">
 <section id="homeChoice" class="entry-screen">
@@ -101,7 +104,7 @@
 </div></div></section>
 <div id="pdvPickerModal" class="pdv-picker-backdrop hidden" onclick="if(event.target===this)closePdvPicker()"><div class="pdv-picker-panel"><div class="row"><h3 id="pdvPickerTitle">Escolha</h3><button type="button" class="light smallbtn" onclick="closePdvPicker()">Fechar</button></div><div id="pdvPickerOptions" class="pdv-picker-options"></div><button type="button" id="pdvPickerDone" class="primary" style="width:100%;margin-top:12px" onclick="closePdvPicker()">Confirmar seleção</button></div></div>
 <section id="pdvSalesPage" class="hidden admin"><div class="section"><div class="row"><h2>Vendas no PDV</h2><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div id="pdvSalesList" class="pdv-sales-list"></div></div></section>
-<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Pedidos</h2><button type="button" class="light smallbtn" id="mpSoundButton" onclick="mpEnableOrderSound()">🔔 Ativar / testar som</button><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div class="orders-tabs"><button id="tabArrived" class="primary active" onclick="setOrderTab('arrived')">Chegou agora <span id="arrivedCount"></span></button><button id="tabPreparing" class="light" onclick="setOrderTab('preparing')">Em preparação</button><button id="tabFinished" class="light" onclick="setOrderTab('finished')">Finalizados</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
+<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Pedidos</h2><button type="button" class="light smallbtn" id="mpSoundButton" onclick="mpEnableOrderSound()">🔔 Som automático / testar</button><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div class="orders-tabs"><button id="tabArrived" class="primary active" onclick="setOrderTab('arrived')">Chegou agora <span id="arrivedCount"></span></button><button id="tabPreparing" class="light" onclick="setOrderTab('preparing')">Em preparação</button><button id="tabFinished" class="light" onclick="setOrderTab('finished')">Finalizados</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
 </main><nav id="adminBottomNav" class="admin-bottom-nav hidden"><button id="bottomPdvBtn" class="light" onclick="show('pdv')">🧾 PDV</button><button id="bottomOrdersBtn" class="light" onclick="show('ordersPage')">📋 Pedidos</button><button id="bottomSettingsBtn" class="light" onclick="show('admin')">⚙️ Configurações</button></nav><div class="footer">MP Esquina do Açaí • O melhor que tá tendo é aqui!</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -343,11 +346,11 @@ function mpRenderOrdersLocal(){
  list.innerHTML=filtered.map(o=>{const id=String(o.id).replace(/'/g,'');let actions='';if(activeOrderTab==='arrived')actions=`<button type="button" class="green smallbtn" onclick="mpOrderAction('${id}','accept')">Aceitar</button><button type="button" class="danger smallbtn" onclick="mpOrderAction('${id}','reject')">Rejeitar</button>`;else if(activeOrderTab==='preparing')actions=`<button type="button" class="green smallbtn" onclick="mpOrderAction('${id}','finish')">Finalizar pedido</button>`;return `<details class="order-card${activeOrderTab==='arrived'?' order-card-pending':''}"><summary>${escapeHtml(o.name||'Cliente')} • ${money(o.total||0)} <span class="pill">${escapeHtml(o.status||'Recebido')}</span></summary><div class="muted">${escapeHtml(o.date||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div><div class="cart-edit-actions">${actions}<button type="button" class="danger smallbtn" onclick="mpDeleteOrder('${id}')">Excluir pedido</button></div></details>`}).join('');
 }
 let mpSoundEnabled=false;
-function mpBeepOrderAlert(){try{const c=mpAlertAudio;if(!c||c.state!=='running')return;[0,0.28,0.56].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=i===1?1046:784;g.gain.setValueAtTime(0.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(0.28,c.currentTime+t+0.025);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t+0.23);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.24);});}catch(e){console.warn('Áudio indisponível:',e)}}
-function mpEnableOrderSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C){alert('Este navegador não oferece suporte ao aviso sonoro.');return;}if(!mpAlertAudio)mpAlertAudio=new C();const resume=mpAlertAudio.state==='suspended'?mpAlertAudio.resume():Promise.resolve();resume.then(()=>{mpSoundEnabled=true;mpBeepOrderAlert();const b=document.getElementById('mpSoundButton');if(b)b.textContent='🔔 Som ativado';}).catch(e=>{console.warn(e);alert('Não foi possível ativar o som. Confira o volume de mídia e tente novamente.');});}catch(e){console.warn(e);alert('Não foi possível ativar o som neste navegador.');}}
-function mpPlayNewOrderAlert(){if(!mpSoundEnabled)return;if(!mpAlertAudio)return;if(mpAlertAudio.state==='suspended'){mpAlertAudio.resume().then(()=>mpBeepOrderAlert()).catch(()=>{});return;}mpBeepOrderAlert();}
+function mpBeepOrderAlert(){try{const c=mpAlertAudio;if(!c||c.state!=='running')return;const pattern=[0,0.22,0.44,0.92,1.14,1.36];pattern.forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=i%2?'square':'sawtooth';o.frequency.setValueAtTime(i%2?1320:880,c.currentTime+t);o.frequency.exponentialRampToValueAtTime(i%2?1760:660,c.currentTime+t+0.16);g.gain.setValueAtTime(0.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(0.72,c.currentTime+t+0.018);g.gain.setValueAtTime(0.62,c.currentTime+t+0.12);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t+0.21);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.22);});}catch(e){console.warn('Áudio indisponível:',e)}}
+function mpEnableOrderSound(){mpUnlockOrderAudio();if(!mpAlertAudio)return;mpAlertAudio.resume().then(()=>{mpSoundEnabled=true;localStorage.setItem('mpOrderSoundEnabled','1');mpBeepOrderAlert();const b=document.getElementById('mpSoundButton');if(b)b.textContent='🔔 Som ativo • testar';}).catch(e=>{console.warn(e);alert('Não foi possível ativar o som. Confira o volume de mídia e tente novamente.');});}
+function mpPlayNewOrderAlert(){if(!mpSoundEnabled||!mpAlertAudio)return;if(mpAlertAudio.state==='suspended'){mpAlertAudio.resume().then(()=>mpBeepOrderAlert()).catch(()=>{});return;}mpBeepOrderAlert();}
 let mpOrderChannel=null;let mpAlertAudio=null;
-function mpUnlockOrderAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!mpAlertAudio)mpAlertAudio=new C();if(mpAlertAudio.state==='suspended')mpAlertAudio.resume().catch(()=>{});}catch(e){console.warn('Não foi possível preparar o áudio:',e)}}
+function mpUnlockOrderAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!mpAlertAudio)mpAlertAudio=new C;if(mpAlertAudio.state==='suspended')mpAlertAudio.resume().catch(()=>{});mpSoundEnabled=true;localStorage.setItem('mpOrderSoundEnabled','1');const b=document.getElementById('mpSoundButton');if(b)b.textContent='🔔 Som ativo • testar';}catch(e){console.warn('Não foi possível preparar o áudio:',e)}}
 function mpStartOrderRealtime(){if(!mpAdminSession||mpOrderChannel)return;mpOrderChannel=mpDb.channel('mp-orders-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},async payload=>{mpPlayNewOrderAlert();await mpLoadOrders();}).subscribe();}
 async function mpOrderAction(orderId,stage){
  const order=orders.find(o=>String(o.id)===String(orderId));if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
@@ -375,6 +378,7 @@ async function login(){
   if(btn){btn.disabled=false;btn.textContent='Entrar';}
   if(error){return alert('Senha incorreta ou acesso indisponível. Confira a senha administrativa.');}
   mpAdminSession=authData.session;
+  mpUnlockOrderAudio();
   document.getElementById('adminPass').value='';
   await mpLoadRemoteSettings();
   show('pdv');
@@ -386,7 +390,7 @@ async function logout(){
   mpAdminSession=null;
   await mpDb.auth.signOut();
   document.getElementById('adminPass').value='';
-  show('homeChoice');
+  show('menu');
 }
 async function sendOrder(){
   if(!cart.length)return alert('Adicione pelo menos um item.');
@@ -459,8 +463,8 @@ async function mpDeleteOrder(orderId){
 }
 
 // Carrega as configurações compartilhadas ao abrir o app.
-mpDb.auth.getSession().then(({data})=>{mpAdminSession=data.session||null;});
+mpDb.auth.getSession().then(async ({data})=>{mpAdminSession=data.session||null;if(mpAdminSession){await mpLoadOrders();mpStartOrderRealtime();document.addEventListener('pointerdown',()=>{if(mpAdminSession)mpUnlockOrderAudio();},{once:true});document.addEventListener('keydown',()=>{if(mpAdminSession)mpUnlockOrderAudio();},{once:true});}});
 mpLoadRemoteSettings().catch(err=>console.error('Falha na inicialização do Supabase:',err));
-show('homeChoice');
+show('menu');
 
 </script></body></html>
