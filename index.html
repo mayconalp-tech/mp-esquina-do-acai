@@ -31,6 +31,8 @@
 .pdv-picker-backdrop{position:fixed;inset:0;background:#16082099;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .pdv-sale-backdrop{position:fixed;inset:0;background:#160820aa;z-index:9998;display:flex;align-items:flex-end;justify-content:center;padding:12px;overflow-y:auto}
 .pdv-sale-panel{width:min(100%,600px);max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px;padding:14px;box-shadow:0 12px 50px #16082055}
+/* Campo interno usado apenas nos cálculos: nunca exibir na tela. */
+#pdvPrice{display:none!important}
 @keyframes mpOrdersBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 #70a83b00}50%{opacity:.48;box-shadow:0 0 0 4px #70a83b66}}.admin-bottom-nav button.orders-alert{animation:mpOrdersBlink 1s infinite;background:var(--purple)!important;color:#fff!important;border:2px solid var(--green)}
 .pdv-sale-panel .sale-form-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 @media(min-width:650px){.pdv-sale-backdrop{align-items:center}}
@@ -90,7 +92,7 @@
 <div class="field"><label>Frutas</label><button type="button" class="pdv-picker-trigger" id="pdvFruitsLabel" onclick="openPdvPicker('fruits')">Escolher frutas</button><select id="pdvFruits" class="hidden" multiple></select></div>
 <div class="field"><label>Caldas</label><button type="button" class="pdv-picker-trigger" id="pdvSaucesLabel" onclick="openPdvPicker('sauces')">Escolher caldas</button><select id="pdvSauces" class="hidden" multiple></select></div>
 <div class="field"><label>Quantidade</label><input id="pdvQty" type="number" min="1" step="1" value="1"></div>
-<!-- Preço unitário calculado automaticamente pelo tamanho selecionado; campo oculto para manter os cálculos da venda. --><input id="pdvPrice" type="hidden" value="0">
+<input id="pdvPrice" type="hidden" value="0" aria-hidden="true" tabindex="-1">
 <div class="field"><label>Pagamento</label><select id="pdvPayment"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select></div>
 <div class="field"><label>Observação</label><input id="pdvNote" placeholder="Opcional"></div>
 <div class="row"><b>Total da venda</b><strong class="price" id="pdvTotal">R$ 0,00</strong></div>
