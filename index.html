@@ -29,6 +29,10 @@
 .pdv-picker-trigger{width:100%;text-align:left;background:#fff;border:1px solid #d9cadd;color:var(--purple);padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
 .pdv-picker-trigger:after{content:'⌄';font-size:20px;color:var(--green)}
 .pdv-picker-backdrop{position:fixed;inset:0;background:#16082099;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.pdv-sale-backdrop{position:fixed;inset:0;background:#160820aa;z-index:9998;display:flex;align-items:flex-end;justify-content:center;padding:12px;overflow-y:auto}
+.pdv-sale-panel{width:min(100%,600px);max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px;padding:14px;box-shadow:0 12px 50px #16082055}
+.pdv-sale-panel .sale-form-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+@media(min-width:650px){.pdv-sale-backdrop{align-items:center}}
 .pdv-picker-panel{width:min(100%,560px);max-height:82vh;overflow:auto;background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 50px #16082055}
 .pdv-picker-panel h3{margin:0;color:var(--purple)}.pdv-picker-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .pdv-picker-option{background:#f5eff8;border:1px solid #e1d3e8;color:var(--deep);padding:12px 9px;border-radius:12px;text-align:left}
@@ -77,7 +81,7 @@
 <section id="pdv" class="hidden admin"><div class="section"><div class="row"><h2>PDV • Caixa</h2><button class="light smallbtn" onclick="show('admin')">Menu geral</button></div>
 <div class="card"><h3>Abertura de caixa</h3><p class="muted">Informe o valor em dinheiro disponível no início do expediente. Você pode editar e salvar novamente quando precisar.</p><div class="field"><label>Valor de abertura (R$)</label><input id="cashOpening" type="number" min="0" step="0.01" value="0"></div><button type="button" class="primary" onclick="saveCashOpening()">Salvar / atualizar abertura</button><p class="muted" id="cashOpeningStatus">Abertura ainda não informada hoje.</p></div>
 <div class="card" style="margin-top:12px"><div class="cash-summary-head"><h3>Resumo do caixa de hoje</h3><button type="button" class="primary" onclick="togglePdvSaleForm()">＋ Registrar venda no balcão</button></div><div class="cash-metrics"><div class="cash-metric"><span>Abertura de caixa</span><b id="cashOpeningValue">R$ 0,00</b></div><button type="button" class="cash-metric cash-action" onclick="showPdvSales()"><span class="cash-action-title">Vendas no PDV <b aria-hidden="true">＋</b></span><strong id="pdvToday">R$ 0,00</strong></button><button type="button" class="cash-metric cash-action" onclick="showOnlineOrders()"><span class="cash-action-title">Pedidos online <b aria-hidden="true">＋</b></span><strong id="onlineToday">R$ 0,00</strong></button><div class="cash-metric"><span>Total do dia</span><b id="allToday">R$ 0,00</b></div><div class="cash-metric"><span>Quantidade de vendas</span><b id="salesCount">0</b></div></div><p class="muted">Resumo calculado pelos pedidos registrados hoje no sistema.</p><button class="light smallbtn" onclick="refreshCash()">Atualizar resumo</button></div>
-<div id="pdvSaleForm" class="card hidden" style="margin-top:12px"><h3>Registrar venda no balcão</h3>
+<div id="pdvSaleBackdrop" class="pdv-sale-backdrop hidden" onclick="if(event.target===this)togglePdvSaleForm()"><div id="pdvSaleForm" class="pdv-sale-panel"><div class="sale-form-title"><h3>Registrar venda no balcão</h3><button type="button" class="light smallbtn" onclick="togglePdvSaleForm()">Fechar ✕</button></div>
 <div class="field"><label>Nome do cliente (opcional)</label><input id="pdvCustomer" placeholder="Cliente balcão"></div>
 <div class="field"><label>Produto / tamanho</label><button type="button" class="pdv-picker-trigger" id="pdvSizeLabel" onclick="openPdvPicker('sizes')">Escolher tamanho</button><select id="pdvSize" class="hidden"><option value="">Carregando tamanhos...</option></select></div>
 <div class="field"><label>Sabores (selecione até 2)</label><button type="button" class="pdv-picker-trigger" id="pdvFlavorsLabel" onclick="openPdvPicker('flavors')">Escolher sabores</button><select id="pdvFlavors" class="hidden" multiple></select></div>
@@ -230,7 +234,7 @@ function refreshCash(){
  const put=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
  put('pdvToday',money(sum(pdv)));put('onlineToday',money(sum(online)));put('allToday',money(sum(list)));put('salesCount',String(list.length));loadCashOpening();
 }
-function togglePdvSaleForm(){const el=document.getElementById('pdvSaleForm');if(el)el.classList.toggle('hidden');if(el&&!el.classList.contains('hidden')){renderPdvOptions();el.scrollIntoView({behavior:'smooth',block:'start'});}}
+function togglePdvSaleForm(){const modal=document.getElementById('pdvSaleBackdrop');if(!modal)return;const opening=modal.classList.contains('hidden');modal.classList.toggle('hidden');if(opening)renderPdvOptions();}
 function showPdvSales(){show('pdvSalesPage');}
 function showOnlineOrders(){activeOrderTab='arrived';show('ordersPage');setOrderTab('arrived');}
 function renderPdvSales(){const box=document.getElementById('pdvSalesList');if(!box)return;const sales=orders.filter(o=>o.channel==='PDV').slice().sort((a,b)=>new Date(b.date)-new Date(a.date));if(!sales.length){box.innerHTML='<p class="muted">Ainda não há vendas registradas no PDV.</p>';return;}const groups={};sales.forEach(o=>{const day=String(o.date||'Sem data').split(',')[0];(groups[day]||(groups[day]=[])).push(o);});box.innerHTML=Object.entries(groups).map(([day,items])=>`<div class="orders-date">${escapeHtml(day)} • ${items.length} venda(s) • ${money(items.reduce((n,o)=>n+Number(o.total||0),0))}</div>${items.map(o=>`<details><summary>${escapeHtml(o.name||'Cliente balcão')} • ${money(o.total||0)}</summary><div class="muted">${escapeHtml(o.date||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div></details>`).join('')}`).join('');}
@@ -250,7 +254,7 @@ async function registerPdvSale(){
  orders.unshift({id:row.id,date:new Date(row.created_at).toLocaleString('pt-BR'),name:row.customer_name,total:Number(row.total),status:row.status,phone:'',summary:details.summary,channel:'PDV'});
  localStorage.setItem('mpOrders',JSON.stringify(orders));
  ['pdvCustomer','pdvNote'].forEach(id=>document.getElementById(id).value='');['pdvFlavors','pdvToppings','pdvFruits','pdvSauces'].forEach(id=>{const el=document.getElementById(id);[...el.options].forEach(o=>o.selected=false)});
- document.getElementById('pdvQty').value='1';document.getElementById('pdvPrice').dataset.edited='';document.getElementById('pdvPrice').value=product.price;updatePdvTotal();refreshCash();renderPdvSales();alert('Venda registrada no caixa!');
+ document.getElementById('pdvQty').value='1';document.getElementById('pdvPrice').dataset.edited='';document.getElementById('pdvPrice').value=product.price;updatePdvTotal();refreshCash();renderPdvSales();document.getElementById('pdvSaleBackdrop')?.classList.add('hidden');alert('Venda registrada no caixa!');
 }
 document.addEventListener('input',e=>{if(e.target?.id==='pdvQty'||e.target?.id==='pdvPrice'){if(e.target.id==='pdvPrice')e.target.dataset.edited='1';updatePdvTotal();}});
 document.getElementById('pdvSize')?.addEventListener('change',e=>{const item=data.sizes[Number(e.target.value)];const p=document.getElementById('pdvPrice');if(item&&p){p.value=item.price;p.dataset.edited='';}updatePdvPickerLabels();updatePdvTotal();});
@@ -439,12 +443,15 @@ async function mpDeleteOrder(orderId){
   const order=orders.find(o=>String(o.id)===String(orderId));
   if(!order)return alert('Pedido não encontrado. Atualize a lista.');
   if(!confirm('Tem certeza que deseja excluir este pedido? Esta ação não poderá ser desfeita.'))return;
-  const {error}=await mpDb.from('orders').delete().eq('id',orderId);
-  if(error){console.error('Erro ao excluir pedido:',error);return alert('Não foi possível excluir. Verifique se a política de DELETE da tabela orders permite ao administrador excluir pedidos.');}
-  orders=orders.filter(o=>String(o.id)!==String(orderId));
-  localStorage.setItem('mpOrders',JSON.stringify(orders));
-  mpRenderOrdersLocal();
-  alert('Pedido excluído com sucesso.');
+  try{
+    const {data:deletedRows,error}=await mpDb.from('orders').delete().eq('id',orderId).select('id');
+    if(error){console.error('Erro ao excluir pedido:',error);const detail=[error.code,error.message,error.details,error.hint].filter(Boolean).join('\n');return alert('O Supabase não autorizou a exclusão.\n\n'+(detail||'Confira a política RLS de DELETE da tabela public.orders para o usuário administrativo.'));}
+    if(!deletedRows||deletedRows.length===0){return alert('O Supabase não encontrou nenhum pedido autorizado para excluir. Confira se a política RLS de DELETE permite ao administrador excluir este pedido.');}
+    orders=orders.filter(o=>String(o.id)!==String(orderId));
+    localStorage.setItem('mpOrders',JSON.stringify(orders));
+    mpRenderOrdersLocal();
+    alert('Pedido excluído com sucesso.');
+  }catch(err){console.error('Falha inesperada ao excluir pedido:',err);alert('Falha ao excluir pedido: '+(err?.message||String(err)));}
 }
 
 // Carrega as configurações compartilhadas ao abrir o app.
