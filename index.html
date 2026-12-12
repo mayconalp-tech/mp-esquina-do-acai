@@ -47,19 +47,23 @@
 <div id="pixCheckout" class="pixbox hidden"><b>Pagamento via Pix</b><p class="muted">Copie a chave Pix da loja e faça o pagamento. A loja confirmará o recebimento manualmente.</p><div id="checkoutPixKey" class="pixkey">Chave Pix não cadastrada pela loja.</div><button type="button" class="light" onclick="copyPixKey()">Copiar chave Pix</button><div id="pixCopyStatus" class="muted" aria-live="polite"></div><label class="pix-confirm"><input type="checkbox" id="pixPaidConfirm" onchange="updateSendButton()"> Já realizei o pagamento via Pix.</label><p class="muted">O envio será liberado após você marcar esta confirmação. A loja ainda precisa conferir o crédito na conta.</p></div>
 <div class="field hidden" id="changeField"><label>Precisa de troco? Para quanto?</label><input id="change" placeholder="Ex.: troco para R$ 50"></div><div class="field"><label>Observação geral</label><textarea id="orderNote" rows="2" placeholder="Alguma informação para a loja?"></textarea></div><div class="row"><strong>Total do pedido</strong><strong class="price" id="cartTotal">R$ 0,00</strong></div><p class="muted">Ao enviar, o WhatsApp abrirá com o pedido pronto para você conferir e encaminhar à loja.</p><button class="green" id="sendOrderBtn" style="width:100%" onclick="sendOrder()">Enviar pedido pelo WhatsApp</button><p class="muted">O pagamento não é confirmado automaticamente. A loja verificará o recebimento do Pix.</p>
 </div></section>
-<section id="adminLogin" class="hidden"><div class="card" style="max-width:440px;margin:28px auto"><h2>Acesso administrativo</h2><p class="muted">Digite sua senha para acessar o painel da loja.</p><div class="field"><label>Senha de acesso</label><input id="adminPass" type="password" name="admin-access-code" autocomplete="current-password" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')login()"></div><button class="primary" style="width:100%" onclick="login()">Entrar</button><p class="muted">Acesso protegido. A senha é validada pelo sistema de autenticação da loja.</p></div></section>
-<section id="admin" class="hidden admin"><div class="section"><div class="row"><h2>Painel da loja</h2><button class="danger smallbtn" onclick="logout()">Sair</button></div>
+<section id="adminLogin" class="hidden"><div class="card" style="max-width:440px;margin:28px auto"><h2>Acesso administrativo</h2><p class="muted">Digite sua senha para acessar o painel da loja.</p><div class="field"><label>Senha de acesso</label><input id="adminPass" type="text" name="admin-access-code" autocomplete="current-password" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')login()"></div><button class="primary" style="width:100%" onclick="login()">Entrar</button><button type="button" class="light" style="width:100%;margin-top:8px" onclick="show('homeChoice')">Voltar pra interface</button><p class="muted">Acesso protegido. A senha é validada pelo sistema de autenticação da loja.</p></div></section>
+<section id="admin" class="hidden admin"><div class="section"><div class="row"><h2>Painel da loja</h2><button class="light smallbtn" onclick="show('homeChoice')">Voltar pra interface</button><button class="danger smallbtn" onclick="logout()">Sair</button></div>
 <div class="mp-subnav"><button class="primary" onclick="show('admin')">⚙️ Configurações</button><button class="light" onclick="show('pdv')">🧾 PDV / Caixa</button><button class="light" onclick="show('ordersPage')">📋 Pedidos</button></div>
 <div class="card"><h3>Configurações</h3><div class="field"><label>Nome da loja</label><input id="shopName" placeholder="Nome da loja"></div><div class="field"><label>Frase abaixo do nome</label><input id="shopPhrase" placeholder="Monte seu pedido do seu jeito"></div><div class="field"><label>Foto de fundo atrás da logo e do nome</label><input id="headerPhotoInput" type="file" accept="image/*" onchange="handleHeaderPhoto(this)"><div class="photo-help">Somente o ADM pode trocar esta foto. Ela aparecerá para todos os clientes.</div><button type="button" class="light smallbtn" onclick="removeHeaderPhoto()">Remover foto de fundo</button></div><div class="field"><label>WhatsApp que recebe pedidos (com DDI)</label><input id="waNumber" value="5581985174336"></div><div class="field"><label>Link de pagamento Ton (opcional)</label><input id="tonLink" placeholder="https://..."></div><div class="field"><label>Chave Pix (celular)</label><input id="pixKey" placeholder="Digite a chave Pix"></div><div class="field"><label>Mensagem WhatsApp — pedido recebido</label><textarea id="msgReceived" rows="3" placeholder="Olá, {nome}! Recebemos seu pedido e ele já está sendo preparado. 💜"></textarea><p class="muted">Use {nome} para inserir o nome do cliente.</p></div><div class="field"><label>Mensagem WhatsApp — pedido pronto</label><textarea id="msgReady" rows="3" placeholder="Olá, {nome}! Seu pedido está pronto e estamos finalizando tudo para você. 💜"></textarea><p class="muted">Use {nome} para inserir o nome do cliente.</p></div><p class="muted">A senha administrativa é gerenciada com segurança pelo usuário Auth do Supabase.</p><button class="primary" onclick="saveSettings()">Salvar configurações</button></div></div>
 <div class="section"><div class="card"><h3>Gerenciar cardápio</h3><p class="muted">Edite a lista de sabores, acompanhamentos, frutas e caldas. Separe os nomes por vírgula.</p><div class="field"><label>Sabores</label><textarea id="editFlavors" rows="3"></textarea></div><div class="field"><label>Acompanhamentos</label><textarea id="editToppings" rows="3"></textarea></div><div class="field"><label>Frutas</label><textarea id="editFruits" rows="2"></textarea></div><div class="field"><label>Caldas</label><textarea id="editSauces" rows="2"></textarea></div><button class="primary" onclick="saveMenu()">Salvar cardápio</button></div></div>
 <div class="section"><div class="card"><h3>Preços e regras dos tamanhos</h3><p class="muted">H1/H2 permitem acompanhamentos e frutas livres, com até 2 caldas incluídas.</p><div id="sizeAdmin"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="light smallbtn" onclick="addSize()">+ Adicionar tamanho</button><button class="primary" onclick="saveSizes()">Salvar tamanhos</button></div><div class="field"><label>Preço de acompanhamento extra (R$)</label><input id="extraPrice" type="number" step=".01" value="2"></div><div class="field"><label>Preço de paçoca extra (R$)</label><input id="pacocaPrice" type="number" step=".01" value="1"></div><div class="field"><label>Preço de calda extra (R$)</label><input id="saucePrice" type="number" step=".01" value="2"></div><button class="primary" onclick="saveExtras()">Salvar valores extras</button></div></div><div class="section"><div class="card"><h3>Pedidos desta sessão/dispositivo</h3><button type="button" class="light orders-open" onclick="show('ordersPage')"><span>Ver todos os pedidos</span><span>➜</span></button></div></div></section>
 
-<section id="pdv" class="hidden admin"><div class="section"><div class="row"><h2>PDV • Caixa</h2><button class="primary smallbtn" onclick="show('admin')">Voltar ao ADM</button></div>
-<div class="card"><h3>Resumo do caixa de hoje</h3><div class="cash-metrics"><div class="cash-metric"><span>Vendas no PDV</span><b id="pdvToday">R$ 0,00</b></div><div class="cash-metric"><span>Pedidos online</span><b id="onlineToday">R$ 0,00</b></div><div class="cash-metric"><span>Total do dia</span><b id="allToday">R$ 0,00</b></div><div class="cash-metric"><span>Quantidade de vendas</span><b id="salesCount">0</b></div></div><p class="muted">Resumo calculado pelos pedidos registrados hoje no sistema.</p><button class="light smallbtn" onclick="refreshCash()">Atualizar resumo</button></div>
+<section id="pdv" class="hidden admin"><div class="section"><div class="row"><h2>PDV • Caixa</h2><button class="light smallbtn" onclick="show('homeChoice')">Voltar pra interface</button></div>
+<div class="card"><h3>Abertura de caixa</h3><p class="muted">Informe o valor em dinheiro disponível no início do expediente. Você pode editar e salvar novamente quando precisar.</p><div class="field"><label>Valor de abertura (R$)</label><input id="cashOpening" type="number" min="0" step="0.01" value="0"></div><button type="button" class="primary" onclick="saveCashOpening()">Salvar / atualizar abertura</button><p class="muted" id="cashOpeningStatus">Abertura ainda não informada hoje.</p></div>
+<div class="card" style="margin-top:12px"><h3>Resumo do caixa de hoje</h3><div class="cash-metrics"><div class="cash-metric"><span>Abertura de caixa</span><b id="cashOpeningValue">R$ 0,00</b></div><div class="cash-metric"><span>Vendas no PDV</span><b id="pdvToday">R$ 0,00</b></div><div class="cash-metric"><span>Pedidos online</span><b id="onlineToday">R$ 0,00</b></div><div class="cash-metric"><span>Total do dia</span><b id="allToday">R$ 0,00</b></div><div class="cash-metric"><span>Quantidade de vendas</span><b id="salesCount">0</b></div></div><p class="muted">Resumo calculado pelos pedidos registrados hoje no sistema.</p><button class="light smallbtn" onclick="refreshCash()">Atualizar resumo</button></div>
 <div class="card" style="margin-top:12px"><h3>Registrar venda no balcão</h3>
 <div class="field"><label>Nome do cliente (opcional)</label><input id="pdvCustomer" placeholder="Cliente balcão"></div>
-<div class="field"><label>Produto / tamanho</label><select id="pdvSize"></select></div>
-<div class="field"><label>Sabor(es)</label><input id="pdvFlavor" placeholder="Ex.: Açaí + Ninho com Nutella"></div>
+<div class="field"><label>Produto / tamanho</label><select id="pdvSize"><option value="">Carregando tamanhos...</option></select></div>
+<div class="field"><label>Sabores (selecione até 2)</label><select id="pdvFlavors" multiple size="4"></select><small class="muted">No celular, toque para selecionar. Para escolher mais de um, mantenha pressionado.</small></div>
+<div class="field"><label>Acompanhamentos</label><select id="pdvToppings" multiple size="4"></select></div>
+<div class="field"><label>Frutas</label><select id="pdvFruits" multiple size="3"></select></div>
+<div class="field"><label>Caldas</label><select id="pdvSauces" multiple size="3"></select></div>
 <div class="field"><label>Quantidade</label><input id="pdvQty" type="number" min="1" step="1" value="1"></div>
 <div class="field"><label>Valor unitário (R$)</label><input id="pdvPrice" type="number" min="0" step="0.01"></div>
 <div class="field"><label>Pagamento</label><select id="pdvPayment"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select></div>
@@ -67,12 +71,14 @@
 <div class="row"><b>Total da venda</b><strong class="price" id="pdvTotal">R$ 0,00</strong></div>
 <button class="green" style="width:100%;margin-top:12px" onclick="registerPdvSale()">Registrar venda</button>
 </div></div></section>
-<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Todos os pedidos</h2><button type="button" class="primary smallbtn" onclick="show('admin')">Voltar ao ADM</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
+<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Todos os pedidos</h2><button type="button" class="light smallbtn" onclick="show('homeChoice')">Voltar pra interface</button><button type="button" class="primary smallbtn" onclick="show('admin')">Voltar ao ADM</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
 </main><div class="footer">MP Esquina do Açaí • O melhor que tá tendo é aqui!</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const defaults={sizes:[{id:'400 ml',price:12,toppings:5,fruits:2,sauces:1},{id:'H1',price:15,toppings:99,fruits:99,sauces:2},{id:'H2 M',price:21,toppings:99,fruits:99,sauces:2},{id:'H2 G',price:27,toppings:99,fruits:99,sauces:2}],flavors:['Açaí','Cupuaçu','Ninho com Nutella','Chocomenta','Sensação','Morango com Ninho','Mousse de Limão','Graviola','Delícia de Abacaxi','Kinder Joe','Chocolate Belga','Ovomaltine','Nutella Trufada'],toppings:['Leite em pó','Granola','Paçoca','Amendoim','Confete','Gotas de chocolate','Leite condensado em pó'],fruits:['Banana','Morango','Kiwi','Uva'],sauces:['Chocolate','Morango','Leite condensado','Nutella']};
 let data=JSON.parse(localStorage.getItem('mpData')||'null')||defaults;
+['sizes','flavors','toppings','fruits','sauces'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=defaults[k].map(x=>typeof x==='object'?({...x}):x)});
+if(!data.sizes.length)data.sizes=defaults.sizes.map(x=>({...x}));
 let settings=JSON.parse(localStorage.getItem('mpSettings')||'null')||{wa:'5581985174336',ton:'',pix:'',extra:2,pacoca:1,sauce:2,shopName:'MP Esquina do Açaí',shopPhrase:'Monte seu pedido do seu jeito 💜'};
 settings.pix=settings.pix||'';settings.wa=settings.wa||'5581985174336';settings.ton=settings.ton||'';settings.shopName=settings.shopName||'MP Esquina do Açaí';settings.shopPhrase=settings.shopPhrase||'Monte seu pedido do seu jeito 💜';settings.msgReceived=settings.msgReceived||'Olá, {nome}! Recebemos seu pedido e ele já está sendo preparado. 💜';settings.msgReady=settings.msgReady||'Olá, {nome}! Seu pedido está pronto e estamos finalizando tudo para você. 💜';settings.headerPhoto=settings.headerPhoto||'';settings.extra=Number(settings.extra??2);settings.pacoca=Number(settings.pacoca??1);settings.sauce=Number(settings.sauce??2);
 let cart=[],orders=JSON.parse(localStorage.getItem('mpOrders')||'[]'),size=data.sizes[0],selectedFlavors=[],selected={toppings:[],fruits:[],sauces:[],addons:[]},editingCartIndex=-1;
@@ -131,50 +137,71 @@ function removeSize(i){if(data.sizes.length<=1)return alert('A loja precisa mant
 function applyHeaderPhoto(){const header=document.getElementById('storeHeader');if(settings.headerPhoto){header.style.backgroundImage=`linear-gradient(130deg,rgba(43,16,63,.82),rgba(75,23,109,.78)),url("${settings.headerPhoto}")`}else{header.style.backgroundImage='linear-gradient(130deg,var(--deep),var(--purple))'}}
 function handleHeaderPhoto(input){const file=input.files&&input.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');input.value='';return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const maxW=1400,maxH=700,scale=Math.min(1,maxW/img.width,maxH/img.height),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);settings.headerPhoto=canvas.toDataURL('image/jpeg',.78);try{persist();applyHeaderPhoto();alert('Foto de fundo atualizada!')}catch(e){settings.headerPhoto='';alert('A imagem ficou muito grande para salvar. Escolha uma foto menor.')}};img.onerror=()=>alert('Não foi possível abrir essa imagem.');img.src=reader.result};reader.readAsDataURL(file)}
 function removeHeaderPhoto(){settings.headerPhoto='';persist();applyHeaderPhoto();const input=document.getElementById('headerPhotoInput');if(input)input.value='';alert('Foto de fundo removida.')}
-function saveSettings(){settings.shopName=document.getElementById('shopName').value.trim()||'MP Esquina do Açaí';settings.shopPhrase=document.getElementById('shopPhrase').value.trim();
+async function saveSettings(){
+ settings.shopName=document.getElementById('shopName').value.trim()||'MP Esquina do Açaí';
+ settings.shopPhrase=document.getElementById('shopPhrase').value.trim();
+ settings.wa=document.getElementById('waNumber').value.replace(/\D/g,'');
+ settings.ton=document.getElementById('tonLink').value.trim();
+ settings.pix=document.getElementById('pixKey').value.trim();
+ settings.msgReceived=document.getElementById('msgReceived').value.trim()||'Olá, {nome}! Recebemos seu pedido e ele já está sendo preparado. 💜';
+ settings.msgReady=document.getElementById('msgReady').value.trim()||'Olá, {nome}! Seu pedido está pronto e estamos finalizando tudo para você. 💜';
+ document.getElementById('shopTitle').textContent=settings.shopName;
+ document.getElementById('shopTagline').textContent=settings.shopPhrase;
+ document.title=settings.shopName+' | Pedidos';
+ persist();await mpSaveRemote();applyHeaderPhoto();alert('Configurações salvas e sincronizadas.');togglePayment();
+}
+function fillPdvSelect(id,items,placeholder){
+ const el=document.getElementById(id);if(!el)return;
+ const old=[...el.selectedOptions].map(o=>o.value);
+ el.innerHTML=items.length?items.map((v,i)=>`<option value="${escapeHtml(String(v))}">${escapeHtml(String(v))}</option>`).join(''):`<option value="">Nenhuma opção cadastrada</option>`;
+ [...el.options].forEach(o=>{o.selected=old.includes(o.value)});
+}
 function renderPdvOptions(){
- const sel=document.getElementById('pdvSize');
- if(!sel)return;
- // Recupera os tamanhos padrão se houver dados antigos/incompletos salvos no navegador.
- if(!Array.isArray(data.sizes)||!data.sizes.length){
-   data.sizes=defaults.sizes.map(x=>({...x}));
-   persist();
- }
+ ['sizes','flavors','toppings','fruits','sauces'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=defaults[k].map(x=>typeof x==='object'?({...x}):x)});
+ const sel=document.getElementById('pdvSize');if(!sel)return;
+ const old=sel.value;
  sel.innerHTML='<option value="">Selecione o tamanho</option>'+data.sizes.map((x,i)=>`<option value="${i}">${escapeHtml(x.id)} — ${money(x.price)}</option>`).join('');
- if(data.sizes.length)sel.value='0';
- const p=document.getElementById('pdvPrice');if(p&&!p.dataset.edited){p.value=data.sizes[0]?.price??0;}
+ if(data.sizes.length){sel.value=(old!==''&&data.sizes[Number(old)])?old:'0';}
+ fillPdvSelect('pdvFlavors',data.flavors,'Sabores');
+ fillPdvSelect('pdvToppings',data.toppings,'Acompanhamentos');
+ fillPdvSelect('pdvFruits',data.fruits,'Frutas');
+ fillPdvSelect('pdvSauces',data.sauces,'Caldas');
+ const p=document.getElementById('pdvPrice');if(p&&!p.dataset.edited){p.value=data.sizes[Number(sel.value)]?.price??0;}
  updatePdvTotal();
 }
-function updatePdvTotal(){const q=Math.max(1,Number(document.getElementById('pdvQty')?.value||1));const p=Math.max(0,Number(document.getElementById('pdvPrice')?.value||0));const t=q*p;const out=document.getElementById('pdvTotal');if(out)out.textContent=money(t);return t;}
+function selectedValues(id){const el=document.getElementById(id);return el?[...el.selectedOptions].map(o=>o.value).filter(Boolean):[];}
+function cashOpeningKey(){return 'mpCashOpening:'+new Date().toLocaleDateString('en-CA');}
+function loadCashOpening(){const val=localStorage.getItem(cashOpeningKey());const input=document.getElementById('cashOpening');const out=document.getElementById('cashOpeningValue');const status=document.getElementById('cashOpeningStatus');if(input)input.value=val??'0';if(out)out.textContent=money(Number(val||0));if(status)status.textContent=val===null?'Abertura ainda não informada hoje.':'Abertura salva hoje. Você pode editar o valor acima.';}
+function saveCashOpening(){const input=document.getElementById('cashOpening');const n=Number(input?.value);if(!Number.isFinite(n)||n<0)return alert('Informe um valor válido para a abertura do caixa.');localStorage.setItem(cashOpeningKey(),String(n));loadCashOpening();alert('Abertura de caixa salva.');}
+function updatePdvTotal(){const q=Math.max(1,Number(document.getElementById('pdvQty')?.value||1));const p=Math.max(0,Number(document.getElementById('pdvPrice')?.value||0));const out=document.getElementById('pdvTotal');if(out)out.textContent=money(q*p);}
 function refreshCash(){
  const today=new Date().toLocaleDateString('pt-BR');
  const list=orders.filter(o=>String(o.date||'').split(',')[0]===today);
- const pdv=list.filter(o=>o.channel==='PDV');const online=list.filter(o=>o.channel!=='PDV');
- const sum=a=>a.reduce((n,o)=>n+Number(o.total||0),0);
+ const pdv=list.filter(o=>o.channel==='PDV');const online=list.filter(o=>o.channel!=='PDV');const sum=a=>a.reduce((n,o)=>n+Number(o.total||0),0);
  const put=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
- put('pdvToday',money(sum(pdv)));put('onlineToday',money(sum(online)));put('allToday',money(sum(list)));put('salesCount',String(list.length));
+ put('pdvToday',money(sum(pdv)));put('onlineToday',money(sum(online)));put('allToday',money(sum(list)));put('salesCount',String(list.length));loadCashOpening();
 }
 async function registerPdvSale(){
  if(!mpAdminSession)return alert('Entre no ADM para registrar vendas.');
- const i=Number(document.getElementById('pdvSize').value||0),product=data.sizes[i];
- if(!product)return alert('Selecione um tamanho.');
+ const idx=Number(document.getElementById('pdvSize').value);const product=data.sizes[idx];
+ if(!product)return alert('Selecione um tamanho do produto.');
+ const flavors=selectedValues('pdvFlavors');if(flavors.length>2)return alert('Escolha no máximo 2 sabores.');
+ const toppings=selectedValues('pdvToppings'),fruits=selectedValues('pdvFruits'),sauces=selectedValues('pdvSauces');
  const qty=Math.max(1,Math.floor(Number(document.getElementById('pdvQty').value||1)));
- const price=Math.max(0,Number(document.getElementById('pdvPrice').value||0));
- const total=qty*price;const customer=document.getElementById('pdvCustomer').value.trim()||'Cliente balcão';
- const flavor=document.getElementById('pdvFlavor').value.trim()||'Não informado';
+ const price=Math.max(0,Number(document.getElementById('pdvPrice').value||0));const total=qty*price;
+ const customer=document.getElementById('pdvCustomer').value.trim()||'Cliente balcão';
  const payment=document.getElementById('pdvPayment').value;const note=document.getElementById('pdvNote').value.trim();
- const details={channel:'PDV',summary:`VENDA NO BALCÃO\nCliente: ${customer}\nItem: ${qty}x ${product.id}\nSabor: ${flavor}\nPagamento: ${payment}\nObservação: ${note||'—'}`,phone:'',payment,items:[{size:product.id,qty,unit:price,flavors:[flavor]}],note};
+ const details={channel:'PDV',summary:`VENDA NO BALCÃO\nCliente: ${customer}\nItem: ${qty}x ${product.id}\nSabores: ${flavors.join(' + ')||'Não informado'}\nAcompanhamentos: ${toppings.join(', ')||'—'}\nFrutas: ${fruits.join(', ')||'—'}\nCaldas: ${sauces.join(', ')||'—'}\nPagamento: ${payment}\nObservação: ${note||'—'}`,phone:'',payment,items:[{size:product.id,qty,unit:price,flavors,toppings,fruits,sauces}],note};
  const {data:row,error}=await mpDb.from('orders').insert({customer_name:customer,total,status:'Concluído',details}).select('id,created_at,customer_name,total,status,details').single();
  if(error){console.error(error);return alert('Não foi possível registrar a venda no Supabase: '+(error.message||'erro desconhecido'));}
  orders.unshift({id:row.id,date:new Date(row.created_at).toLocaleString('pt-BR'),name:row.customer_name,total:Number(row.total),status:row.status,phone:'',summary:details.summary,channel:'PDV'});
  localStorage.setItem('mpOrders',JSON.stringify(orders));
- document.getElementById('pdvCustomer').value='';document.getElementById('pdvFlavor').value='';document.getElementById('pdvQty').value='1';document.getElementById('pdvNote').value='';
- refreshCash();alert('Venda registrada no caixa!');
+ ['pdvCustomer','pdvNote'].forEach(id=>document.getElementById(id).value='');['pdvFlavors','pdvToppings','pdvFruits','pdvSauces'].forEach(id=>{const el=document.getElementById(id);[...el.options].forEach(o=>o.selected=false)});
+ document.getElementById('pdvQty').value='1';document.getElementById('pdvPrice').dataset.edited='';document.getElementById('pdvPrice').value=product.price;updatePdvTotal();refreshCash();alert('Venda registrada no caixa!');
 }
 document.addEventListener('input',e=>{if(e.target?.id==='pdvQty'||e.target?.id==='pdvPrice'){if(e.target.id==='pdvPrice')e.target.dataset.edited='1';updatePdvTotal();}});
-document.getElementById('pdvSize')?.addEventListener('change',e=>{const item=data.sizes[Number(e.target.value||0)];const p=document.getElementById('pdvPrice');if(item&&p){p.value=item.price;p.dataset.edited='';}updatePdvTotal();});
+document.getElementById('pdvSize')?.addEventListener('change',e=>{const item=data.sizes[Number(e.target.value)];const p=document.getElementById('pdvPrice');if(item&&p){p.value=item.price;p.dataset.edited='';}updatePdvTotal();});
 
-document.getElementById('shopTitle').textContent=settings.shopName;document.getElementById('shopTagline').textContent=settings.shopPhrase;document.title=settings.shopName+' | Pedidos';settings.wa=document.getElementById('waNumber').value.replace(/\D/g,'');settings.ton=document.getElementById('tonLink').value.trim();settings.pix=document.getElementById('pixKey').value.trim();let p=document.getElementById('newPass').value;if(p)settings.pass=p;persist();alert('Configurações salvas.');togglePayment()}
 function saveMenu(){['flavors','toppings','fruits','sauces'].forEach(k=>{let raw=document.getElementById('edit'+k[0].toUpperCase()+k.slice(1)).value;data[k]=raw.split(',').map(x=>x.trim()).filter(Boolean)});persist();renderAll();alert('Cardápio atualizado.')}
 function saveSizes(){const updated=data.sizes.map((s,i)=>({id:document.getElementById('n'+i).value.trim(),price:Math.max(0,+document.getElementById('p'+i).value||0),toppings:Math.max(0,+document.getElementById('t'+i).value||0),fruits:Math.max(0,+document.getElementById('f'+i).value||0),sauces:Math.max(0,+document.getElementById('s'+i).value||0)}));if(updated.some(s=>!s.id))return alert('Dê um nome para todos os tamanhos.');if(new Set(updated.map(s=>s.id.toLowerCase())).size!==updated.length)return alert('Os nomes dos tamanhos precisam ser diferentes.');data.sizes=updated;persist();size=data.sizes.find(s=>s.id===size.id)||data.sizes[0];renderAll();renderSizeAdmin();alert('Tamanhos e preços atualizados.')}
 function saveExtras(){settings.extra=+document.getElementById('extraPrice').value;settings.pacoca=+document.getElementById('pacocaPrice').value;settings.sauce=+document.getElementById('saucePrice').value;persist();alert('Valores extras salvos.')}
@@ -271,7 +298,7 @@ async function login(){
   if(btn){btn.disabled=true;btn.textContent='Entrando...';}
   const {data:authData,error}=await mpDb.auth.signInWithPassword({email,password});
   if(btn){btn.disabled=false;btn.textContent='Entrar';}
-  if(error){document.getElementById('adminPass').value='';return alert('Senha incorreta ou acesso indisponível. Confira a senha administrativa.');}
+  if(error){return alert('Senha incorreta ou acesso indisponível. Confira a senha administrativa.');}
   mpAdminSession=authData.session;
   document.getElementById('adminPass').value='';
   await mpLoadRemoteSettings();
