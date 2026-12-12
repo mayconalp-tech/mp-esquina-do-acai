@@ -104,7 +104,7 @@
 </div></div></section>
 <div id="pdvPickerModal" class="pdv-picker-backdrop hidden" onclick="if(event.target===this)closePdvPicker()"><div class="pdv-picker-panel"><div class="row"><h3 id="pdvPickerTitle">Escolha</h3><button type="button" class="light smallbtn" onclick="closePdvPicker()">Fechar</button></div><div id="pdvPickerOptions" class="pdv-picker-options"></div><button type="button" id="pdvPickerDone" class="primary" style="width:100%;margin-top:12px" onclick="closePdvPicker()">Confirmar seleção</button></div></div>
 <section id="pdvSalesPage" class="hidden admin"><div class="section"><div class="row"><h2>Vendas no PDV</h2><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div id="pdvSalesList" class="pdv-sales-list"></div></div></section>
-<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Pedidos</h2><button type="button" class="light smallbtn" id="mpSoundButton" onclick="mpEnableOrderSound()">🔔 Som automático / testar</button><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div class="orders-tabs"><button id="tabArrived" class="primary active" onclick="setOrderTab('arrived')">Chegou agora <span id="arrivedCount"></span></button><button id="tabPreparing" class="light" onclick="setOrderTab('preparing')">Em preparação</button><button id="tabFinished" class="light" onclick="setOrderTab('finished')">Finalizados</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
+<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Pedidos</h2><button type="button" class="light smallbtn" id="mpSoundButton" onclick="mpEnableOrderSound()">🔔 Som automático / testar</button><button type="button" class="primary smallbtn" onclick="show('pdv')">Vender no balcão</button></div><div class="orders-tabs"><button id="tabArrived" class="primary active" onclick="setOrderTab('arrived')">Chegou agora <span id="arrivedCount"></span></button><button id="tabPreparing" class="light" onclick="setOrderTab('preparing')">Em preparação</button><button id="tabFinished" class="light" onclick="setOrderTab('finished')">Finalizados</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
 </main><nav id="adminBottomNav" class="admin-bottom-nav hidden"><button id="bottomPdvBtn" class="light" onclick="show('pdv')">🧾 PDV</button><button id="bottomOrdersBtn" class="light" onclick="show('ordersPage')">📋 Pedidos</button><button id="bottomSettingsBtn" class="light" onclick="show('admin')">⚙️ Configurações</button></nav><div class="footer">MP Esquina do Açaí • O melhor que tá tendo é aqui!</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -332,9 +332,10 @@ async function mpLoadOrders(){
   orders=(rows||[]).map(o=>({id:o.id,date:new Date(o.created_at).toLocaleString('pt-BR'),name:o.customer_name,total:Number(o.total||0),status:o.status||'Recebido',phone:o.details?.phone||'',summary:o.details?.summary||JSON.stringify(o.details||{},null,2),channel:o.details?.channel||'ONLINE'}));
   localStorage.setItem('mpOrders',JSON.stringify(orders));
   mpRenderOrdersLocal();
+  mpSyncOrderRinging();
 }
 let activeOrderTab='arrived';
-function setOrderTab(tab){activeOrderTab=tab;['arrived','preparing','finished'].forEach(k=>{const b=document.getElementById('tab'+k[0].toUpperCase()+k.slice(1));if(b)b.classList.toggle('active',k===tab);});mpRenderOrdersLocal();}
+function setOrderTab(tab){activeOrderTab=tab;['arrived','preparing','finished'].forEach(k=>{const b=document.getElementById('tab'+k[0].toUpperCase()+k.slice(1));if(b){const selected=k===tab;b.classList.toggle('active',selected);b.classList.toggle('primary',selected);b.classList.toggle('light',!selected);}});mpRenderOrdersLocal();}
 function orderBucket(o){const st=String(o.status||'Recebido').toLowerCase();if(['rejeitado','cancelado'].includes(st))return 'finished';if(['pronto','finalizado','concluído','concluido'].includes(st))return 'finished';if(['em preparo','em preparação','em preparacao','preparando'].includes(st))return 'preparing';return 'arrived';}
 function mpRenderOrdersLocal(){
  const pending=orders.filter(o=>orderBucket(o)==='arrived').length;const count=document.getElementById('arrivedCount');if(count)count.textContent=pending?`(${pending})`:'';
@@ -346,12 +347,40 @@ function mpRenderOrdersLocal(){
  list.innerHTML=filtered.map(o=>{const id=String(o.id).replace(/'/g,'');let actions='';if(activeOrderTab==='arrived')actions=`<button type="button" class="green smallbtn" onclick="mpOrderAction('${id}','accept')">Aceitar</button><button type="button" class="danger smallbtn" onclick="mpOrderAction('${id}','reject')">Rejeitar</button>`;else if(activeOrderTab==='preparing')actions=`<button type="button" class="green smallbtn" onclick="mpOrderAction('${id}','finish')">Finalizar pedido</button>`;return `<details class="order-card${activeOrderTab==='arrived'?' order-card-pending':''}"><summary>${escapeHtml(o.name||'Cliente')} • ${money(o.total||0)} <span class="pill">${escapeHtml(o.status||'Recebido')}</span></summary><div class="muted">${escapeHtml(o.date||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div><div class="cart-edit-actions">${actions}<button type="button" class="danger smallbtn" onclick="mpDeleteOrder('${id}')">Excluir pedido</button></div></details>`}).join('');
 }
 let mpSoundEnabled=false;
-function mpBeepOrderAlert(){try{const c=mpAlertAudio;if(!c||c.state!=='running')return;const pattern=[0,0.22,0.44,0.92,1.14,1.36];pattern.forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=i%2?'square':'sawtooth';o.frequency.setValueAtTime(i%2?1320:880,c.currentTime+t);o.frequency.exponentialRampToValueAtTime(i%2?1760:660,c.currentTime+t+0.16);g.gain.setValueAtTime(0.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(0.72,c.currentTime+t+0.018);g.gain.setValueAtTime(0.62,c.currentTime+t+0.12);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t+0.21);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.22);});}catch(e){console.warn('Áudio indisponível:',e)}}
-function mpEnableOrderSound(){mpUnlockOrderAudio();if(!mpAlertAudio)return;mpAlertAudio.resume().then(()=>{mpSoundEnabled=true;localStorage.setItem('mpOrderSoundEnabled','1');mpBeepOrderAlert();const b=document.getElementById('mpSoundButton');if(b)b.textContent='🔔 Som ativo • testar';}).catch(e=>{console.warn(e);alert('Não foi possível ativar o som. Confira o volume de mídia e tente novamente.');});}
-function mpPlayNewOrderAlert(){if(!mpSoundEnabled||!mpAlertAudio)return;if(mpAlertAudio.state==='suspended'){mpAlertAudio.resume().then(()=>mpBeepOrderAlert()).catch(()=>{});return;}mpBeepOrderAlert();}
-let mpOrderChannel=null;let mpAlertAudio=null;
-function mpUnlockOrderAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!mpAlertAudio)mpAlertAudio=new C;if(mpAlertAudio.state==='suspended')mpAlertAudio.resume().catch(()=>{});mpSoundEnabled=true;localStorage.setItem('mpOrderSoundEnabled','1');const b=document.getElementById('mpSoundButton');if(b)b.textContent='🔔 Som ativo • testar';}catch(e){console.warn('Não foi possível preparar o áudio:',e)}}
-function mpStartOrderRealtime(){if(!mpAdminSession||mpOrderChannel)return;mpOrderChannel=mpDb.channel('mp-orders-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},async payload=>{mpPlayNewOrderAlert();await mpLoadOrders();}).subscribe();}
+let mpOrderChannel=null,mpAlertAudio=null,mpRingingTimer=null;
+function mpHasPendingOrders(){return orders.some(o=>orderBucket(o)==='arrived');}
+// Toque clássico de telefone: dois toques fortes, pausa e repetição.
+function mpBeepOrderAlert(){
+ try{
+  const c=mpAlertAudio;if(!c||c.state!=='running')return;
+  const now=c.currentTime;
+  [[0,0.48],[0.68,1.16]].forEach(([a,b])=>{
+   [440,480].forEach(freq=>{
+    const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=freq;o.connect(g);g.connect(c.destination);
+    g.gain.setValueAtTime(0.0001,now+a);g.gain.exponentialRampToValueAtTime(0.42,now+a+0.035);g.gain.setValueAtTime(0.42,now+b-0.06);g.gain.exponentialRampToValueAtTime(0.0001,now+b);
+    o.start(now+a);o.stop(now+b+0.02);
+   });
+  });
+ }catch(e){console.warn('Áudio indisponível:',e)}
+}
+function mpSyncOrderRinging(){
+ const shouldRing=mpSoundEnabled&&mpAdminSession&&mpHasPendingOrders()&&mpAlertAudio&&mpAlertAudio.state==='running';
+ if(!shouldRing){if(mpRingingTimer){clearInterval(mpRingingTimer);mpRingingTimer=null;}return;}
+ if(!mpRingingTimer){mpBeepOrderAlert();mpRingingTimer=setInterval(()=>{if(!mpHasPendingOrders()){clearInterval(mpRingingTimer);mpRingingTimer=null;return;}mpBeepOrderAlert();},3300);}
+}
+function mpEnableOrderSound(){
+ mpUnlockOrderAudio();if(!mpAlertAudio)return;
+ mpAlertAudio.resume().then(()=>{mpSoundEnabled=true;localStorage.setItem('mpOrderSoundEnabled','1');const b=document.getElementById('mpSoundButton');if(b)b.textContent='🔔 Som ativo • testar';if(mpHasPendingOrders())mpSyncOrderRinging();else mpBeepOrderAlert();}).catch(e=>{console.warn(e);alert('Não foi possível ativar o som. Confira o volume de mídia e tente novamente.');});
+}
+function mpUnlockOrderAudio(){
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!mpAlertAudio)mpAlertAudio=new C;
+  if(mpAlertAudio.state==='suspended')mpAlertAudio.resume().then(()=>mpSyncOrderRinging()).catch(()=>{});
+  mpSoundEnabled=true;localStorage.setItem('mpOrderSoundEnabled','1');const b=document.getElementById('mpSoundButton');if(b)b.textContent='🔔 Som ativo • testar';
+  if(mpAlertAudio.state==='running')mpSyncOrderRinging();
+ }catch(e){console.warn('Não foi possível preparar o áudio:',e)}
+}
+function mpPlayNewOrderAlert(){if(!mpSoundEnabled||!mpAlertAudio)return;if(mpAlertAudio.state==='suspended'){mpAlertAudio.resume().then(()=>mpSyncOrderRinging()).catch(()=>{});return;}mpSyncOrderRinging();}
+function mpStartOrderRealtime(){if(!mpAdminSession||mpOrderChannel)return;mpOrderChannel=mpDb.channel('mp-orders-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},async payload=>{await mpLoadOrders();mpPlayNewOrderAlert();}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders'},async payload=>{await mpLoadOrders();}).subscribe();}
 async function mpOrderAction(orderId,stage){
  const order=orders.find(o=>String(o.id)===String(orderId));if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
  let nextStatus,template;
@@ -362,7 +391,7 @@ async function mpOrderAction(orderId,stage){
  let phone=String(order.phone||'').replace(/\D/g,'');if(phone.length===10||phone.length===11)phone='55'+phone;
  const {error}=await mpDb.from('orders').update({status:nextStatus}).eq('id',orderId);
  if(error){console.error(error);return alert('Não foi possível atualizar o pedido. Confira a permissão de UPDATE no Supabase.');}
- order.status=nextStatus;localStorage.setItem('mpOrders',JSON.stringify(orders));mpRenderOrdersLocal();
+ order.status=nextStatus;localStorage.setItem('mpOrders',JSON.stringify(orders));mpRenderOrdersLocal();mpSyncOrderRinging();
  if(phone){const msg=(template||'Olá, {nome}! O status do seu pedido foi atualizado: '+nextStatus+'.').replaceAll('{nome}',order.name||'cliente');window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');}
  else alert('Status atualizado. Este pedido não tem telefone para enviar a mensagem pelo WhatsApp.');
 }
@@ -381,7 +410,8 @@ async function login(){
   mpUnlockOrderAudio();
   document.getElementById('adminPass').value='';
   await mpLoadRemoteSettings();
-  show('pdv');
+  show('ordersPage');
+  setOrderTab('arrived');
   loadAdmin();
   await mpLoadOrders();
   mpStartOrderRealtime();
@@ -472,7 +502,8 @@ async function mpDeleteOrder(orderId){
     mpAdminSession=data.session||null;
     await mpLoadRemoteSettings();
     if(mpAdminSession){
-      show('pdv');
+      show('ordersPage');
+      setOrderTab('arrived');
       loadAdmin();
       await mpLoadOrders();
       mpStartOrderRealtime();
