@@ -31,6 +31,7 @@
 .pdv-picker-backdrop{position:fixed;inset:0;background:#16082099;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .pdv-sale-backdrop{position:fixed;inset:0;background:#160820aa;z-index:9998;display:flex;align-items:flex-end;justify-content:center;padding:12px;overflow-y:auto}
 .pdv-sale-panel{width:min(100%,600px);max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px;padding:14px;box-shadow:0 12px 50px #16082055}
+@keyframes mpOrdersBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 #70a83b00}50%{opacity:.48;box-shadow:0 0 0 4px #70a83b66}}.admin-bottom-nav button.orders-alert{animation:mpOrdersBlink 1s infinite;background:var(--purple)!important;color:#fff!important;border:2px solid var(--green)}
 .pdv-sale-panel .sale-form-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 @media(min-width:650px){.pdv-sale-backdrop{align-items:center}}
 .pdv-picker-panel{width:min(100%,560px);max-height:82vh;overflow:auto;background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 50px #16082055}
@@ -94,6 +95,7 @@
 <div class="field"><label>Observação</label><input id="pdvNote" placeholder="Opcional"></div>
 <div class="row"><b>Total da venda</b><strong class="price" id="pdvTotal">R$ 0,00</strong></div>
 <button class="green" style="width:100%;margin-top:12px" onclick="registerPdvSale()">Registrar venda</button>
+<button type="button" class="light" style="width:100%;margin-top:8px" onclick="togglePdvSaleForm()">Não continuar venda</button>
 </div></div></section>
 <div id="pdvPickerModal" class="pdv-picker-backdrop hidden" onclick="if(event.target===this)closePdvPicker()"><div class="pdv-picker-panel"><div class="row"><h3 id="pdvPickerTitle">Escolha</h3><button type="button" class="light smallbtn" onclick="closePdvPicker()">Fechar</button></div><div id="pdvPickerOptions" class="pdv-picker-options"></div><button type="button" id="pdvPickerDone" class="primary" style="width:100%;margin-top:12px" onclick="closePdvPicker()">Confirmar seleção</button></div></div>
 <section id="pdvSalesPage" class="hidden admin"><div class="section"><div class="row"><h2>Vendas no PDV</h2><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div id="pdvSalesList" class="pdv-sales-list"></div></div></section>
@@ -332,7 +334,7 @@ function orderBucket(o){const st=String(o.status||'Recebido').toLowerCase();if([
 function mpRenderOrdersLocal(){
  const pending=orders.filter(o=>orderBucket(o)==='arrived').length;const count=document.getElementById('arrivedCount');if(count)count.textContent=pending?`(${pending})`:'';
  const tabBtn=document.getElementById('tabArrived');if(tabBtn)tabBtn.classList.remove('orders-alert');
- const bottom=document.getElementById('bottomOrdersBtn');if(bottom){bottom.textContent=pending?`📋 Pedidos (${pending})`:'📋 Pedidos';bottom.classList.remove('orders-alert');}
+ const bottom=document.getElementById('bottomOrdersBtn');if(bottom){bottom.textContent=pending?`📋 Pedidos (${pending})`:'📋 Pedidos';bottom.classList.toggle('orders-alert',pending>0);}
  const list=document.getElementById('ordersList');if(!list)return;
  const filtered=orders.filter(o=>orderBucket(o)===activeOrderTab);
  if(!filtered.length){list.innerHTML=activeOrderTab==='arrived'?'Nenhum pedido aguardando aceitação.':activeOrderTab==='preparing'?'Nenhum pedido em preparação.':'Nenhum pedido finalizado.';return;}
