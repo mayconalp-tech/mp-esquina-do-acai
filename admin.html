@@ -104,7 +104,7 @@
 </div></div></section>
 <div id="pdvPickerModal" class="pdv-picker-backdrop hidden" onclick="if(event.target===this)closePdvPicker()"><div class="pdv-picker-panel"><div class="row"><h3 id="pdvPickerTitle">Escolha</h3><button type="button" class="light smallbtn" onclick="closePdvPicker()">Fechar</button></div><div id="pdvPickerOptions" class="pdv-picker-options"></div><button type="button" id="pdvPickerDone" class="primary" style="width:100%;margin-top:12px" onclick="closePdvPicker()">Confirmar seleção</button></div></div>
 <section id="pdvSalesPage" class="hidden admin"><div class="section"><div class="row"><h2>Vendas no PDV</h2><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div id="pdvSalesList" class="pdv-sales-list"></div></div></section>
-<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Pedidos</h2><button type="button" class="light smallbtn" id="mpSoundButton" onclick="mpEnableOrderSound()">🔔 Som automático / testar</button><button type="button" class="primary smallbtn" onclick="show('pdv')">Vender no balcão</button></div><div class="orders-tabs"><button id="tabArrived" class="primary active" onclick="setOrderTab('arrived')">Chegou agora <span id="arrivedCount"></span></button><button id="tabPreparing" class="light" onclick="setOrderTab('preparing')">Em preparação</button><button id="tabFinished" class="light" onclick="setOrderTab('finished')">Finalizados</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
+<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Pedidos</h2><button type="button" class="light smallbtn" id="mpSoundButton" onclick="mpEnableOrderSound()">🔔 Ativar som</button><button type="button" class="primary smallbtn" onclick="openPdvSaleFromOrders()">Vender no balcão</button></div><div class="card" style="margin:10px 0;padding:10px"><div class="field" style="margin:0"><label for="mpSoundChoice">Som de aviso dos pedidos</label><select id="mpSoundChoice" onchange="mpChangeOrderSound(this.value)"><option value="classic">Telefone antigo</option><option value="bell">Campainha</option><option value="double">Alerta duplo</option><option value="chime">Sininho</option><option value="digital">Alerta digital</option></select></div><button type="button" class="light smallbtn" style="margin-top:8px;width:100%" onclick="mpPreviewOrderSound()">▶ Ouvir som escolhido</button><small class="muted">Escolha um toque e teste. O som selecionado repetirá enquanto houver pedidos aguardando aceitação.</small></div><div class="orders-tabs"><button id="tabArrived" class="primary active" onclick="setOrderTab('arrived')">Chegou agora <span id="arrivedCount"></span></button><button id="tabPreparing" class="light" onclick="setOrderTab('preparing')">Em preparação</button><button id="tabFinished" class="light" onclick="setOrderTab('finished')">Finalizados</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
 </main><nav id="adminBottomNav" class="admin-bottom-nav hidden"><button id="bottomPdvBtn" class="light" onclick="show('pdv')">🧾 PDV</button><button id="bottomOrdersBtn" class="light" onclick="show('ordersPage')">📋 Pedidos</button><button id="bottomSettingsBtn" class="light" onclick="show('admin')">⚙️ Configurações</button></nav><div class="footer">MP Esquina do Açaí • O melhor que tá tendo é aqui!</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -242,6 +242,7 @@ function refreshCash(){
  put('pdvToday',money(sum(pdv)));put('onlineToday',money(sum(online)));put('allToday',money(sum(list)));put('salesCount',String(list.length));loadCashOpening();
 }
 function togglePdvSaleForm(){const modal=document.getElementById('pdvSaleBackdrop');if(!modal)return;const opening=modal.classList.contains('hidden');modal.classList.toggle('hidden');if(opening)renderPdvOptions();}
+function openPdvSaleFromOrders(){show('pdv');const modal=document.getElementById('pdvSaleBackdrop');if(modal&&modal.classList.contains('hidden'))togglePdvSaleForm();}
 function showPdvSales(){show('pdvSalesPage');}
 function showOnlineOrders(){activeOrderTab='arrived';show('ordersPage');setOrderTab('arrived');}
 function renderPdvSales(){const box=document.getElementById('pdvSalesList');if(!box)return;const sales=orders.filter(o=>o.channel==='PDV').slice().sort((a,b)=>new Date(b.date)-new Date(a.date));if(!sales.length){box.innerHTML='<p class="muted">Ainda não há vendas registradas no PDV.</p>';return;}const groups={};sales.forEach(o=>{const day=String(o.date||'Sem data').split(',')[0];(groups[day]||(groups[day]=[])).push(o);});box.innerHTML=Object.entries(groups).map(([day,items])=>`<div class="orders-date">${escapeHtml(day)} • ${items.length} venda(s) • ${money(items.reduce((n,o)=>n+Number(o.total||0),0))}</div>${items.map(o=>`<details><summary>${escapeHtml(o.name||'Cliente balcão')} • ${money(o.total||0)}</summary><div class="muted">${escapeHtml(o.date||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div></details>`).join('')}`).join('');}
@@ -348,20 +349,33 @@ function mpRenderOrdersLocal(){
 }
 let mpSoundEnabled=false;
 let mpOrderChannel=null,mpAlertAudio=null,mpRingingTimer=null;
+const mpSavedSound=localStorage.getItem('mpOrderSoundChoice')||'classic';
+document.addEventListener('DOMContentLoaded',()=>{const sel=document.getElementById('mpSoundChoice');if(sel)sel.value=mpSavedSound;});
 function mpHasPendingOrders(){return orders.some(o=>orderBucket(o)==='arrived');}
-// Toque clássico de telefone: dois toques fortes, pausa e repetição.
-function mpBeepOrderAlert(){
- try{
-  const c=mpAlertAudio;if(!c||c.state!=='running')return;
-  const now=c.currentTime;
-  [[0,0.48],[0.68,1.16]].forEach(([a,b])=>{
-   [440,480].forEach(freq=>{
-    const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=freq;o.connect(g);g.connect(c.destination);
-    g.gain.setValueAtTime(0.0001,now+a);g.gain.exponentialRampToValueAtTime(0.42,now+a+0.035);g.gain.setValueAtTime(0.42,now+b-0.06);g.gain.exponentialRampToValueAtTime(0.0001,now+b);
-    o.start(now+a);o.stop(now+b+0.02);
-   });
-  });
+// Biblioteca de toques sintetizados; a escolha fica salva neste aparelho.
+function mpChangeOrderSound(value){
+ const allowed=['classic','bell','double','chime','digital'];
+ if(!allowed.includes(value))value='classic';
+ localStorage.setItem('mpOrderSoundChoice',value);
+ if(mpAlertAudio&&mpAlertAudio.state==='running')mpPlaySoundPattern(value);
+}
+function mpPlaySoundPattern(type){
+ try{const c=mpAlertAudio;if(!c||c.state!=='running')return;const now=c.currentTime;
+ const patterns={
+  classic:{notes:[[440,0,.46],[480,0,.46],[440,.68,1.14],[480,.68,1.14]],wave:'sine',gap:0},
+  bell:{notes:[[880,0,.55],[660,.18,.78],[880,.82,1.37]],wave:'triangle'},
+  double:{notes:[[740,0,.16],[980,.23,.39],[740,.72,.88],[980,.95,1.11]],wave:'square'},
+  chime:{notes:[[784,0,.38],[988,.22,.62],[1175,.46,.86]],wave:'sine'},
+  digital:{notes:[[660,0,.12],[880,.16,.28],[660,.32,.44],[1046,.58,.78]],wave:'square'}
+ };
+ const pattern=patterns[type]||patterns.classic;
+ pattern.notes.forEach(([freq,a,b])=>{const o=c.createOscillator(),g=c.createGain();o.type=pattern.wave;o.frequency.setValueAtTime(freq,now+a);o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,now+a);g.gain.exponentialRampToValueAtTime(type==='classic'?.32:.22,now+a+.025);g.gain.setValueAtTime(type==='classic'?.32:.22,now+Math.max(a+.03,b-.06));g.gain.exponentialRampToValueAtTime(.0001,now+b);o.start(now+a);o.stop(now+b+.02);});
  }catch(e){console.warn('Áudio indisponível:',e)}
+}
+function mpBeepOrderAlert(){mpPlaySoundPattern(localStorage.getItem('mpOrderSoundChoice')||'classic');}
+function mpPreviewOrderSound(){
+ mpUnlockOrderAudio();if(!mpAlertAudio)return;
+ mpAlertAudio.resume().then(()=>{const choice=document.getElementById('mpSoundChoice')?.value||localStorage.getItem('mpOrderSoundChoice')||'classic';mpChangeOrderSound(choice);mpPlaySoundPattern(choice);}).catch(()=>alert('Não foi possível tocar o áudio. Confira o volume de mídia.'));
 }
 function mpSyncOrderRinging(){
  const shouldRing=mpSoundEnabled&&mpAdminSession&&mpHasPendingOrders()&&mpAlertAudio&&mpAlertAudio.state==='running';
