@@ -96,7 +96,8 @@
 <div class="field"><label>Caldas</label><button type="button" class="pdv-picker-trigger" id="pdvSaucesLabel" onclick="openPdvPicker('sauces')">Escolher caldas</button><select id="pdvSauces" class="hidden" multiple></select></div>
 <div class="field"><label>Quantidade</label><input id="pdvQty" type="number" min="1" step="1" value="1"></div>
 <input id="pdvPrice" type="hidden" value="0" aria-hidden="true" tabindex="-1">
-<div class="field"><label>Pagamento</label><select id="pdvPayment"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select></div>
+<div class="field"><label>Pagamento</label><select id="pdvPayment" onchange="togglePdvPayment()"><option>Pix</option><option>Dinheiro</option><option>Pix e Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select></div>
+<div id="pdvSplitFields" class="pixbox hidden"><b>Dividir pagamento</b><div class="field"><label>Valor no Pix (R$)</label><input id="pdvPixAmount" type="number" min="0.01" step="0.01" placeholder="Ex.: 20,00"></div><div class="field"><label>Valor em dinheiro (R$)</label><input id="pdvCashAmount" type="number" min="0.01" step="0.01" placeholder="Ex.: 10,00"></div><p class="muted">Os dois valores precisam somar exatamente o total da venda.</p></div>
 <div class="field"><label>Observação</label><input id="pdvNote" placeholder="Opcional"></div>
 <div class="row"><b>Total da venda</b><strong class="price" id="pdvTotal">R$ 0,00</strong></div>
 <button class="green" style="width:100%;margin-top:12px" onclick="registerPdvSale()">Registrar venda</button>
@@ -247,6 +248,7 @@ function openPdvSaleFromOrders(){show('pdv');openPdvSaleForm();}
 function showPdvSales(){show('pdvSalesPage');}
 function showOnlineOrders(){activeOrderTab='arrived';show('ordersPage');setOrderTab('arrived');}
 function renderPdvSales(){const box=document.getElementById('pdvSalesList');if(!box)return;const sales=orders.filter(o=>o.channel==='PDV').slice().sort((a,b)=>new Date(b.date)-new Date(a.date));if(!sales.length){box.innerHTML='<p class="muted">Ainda não há vendas registradas no PDV.</p>';return;}const groups={};sales.forEach(o=>{const day=String(o.date||'Sem data').split(',')[0];(groups[day]||(groups[day]=[])).push(o);});box.innerHTML=Object.entries(groups).map(([day,items])=>`<div class="orders-date">${escapeHtml(day)} • ${items.length} venda(s) • ${money(items.reduce((n,o)=>n+Number(o.total||0),0))}</div>${items.map(o=>`<details><summary>${escapeHtml(o.name||'Cliente balcão')} • ${money(o.total||0)}</summary><div class="muted">${escapeHtml(o.date||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div></details>`).join('')}`).join('');}
+function togglePdvPayment(){const mixed=document.getElementById('pdvPayment').value==='Pix e Dinheiro';document.getElementById('pdvSplitFields').classList.toggle('hidden',!mixed);}
 async function registerPdvSale(){
  if(!mpAdminSession)return alert('Entre no ADM para registrar vendas.');
  const idx=Number(document.getElementById('pdvSize').value);const product=data.sizes[idx];
@@ -257,12 +259,14 @@ async function registerPdvSale(){
  const price=Math.max(0,Number(document.getElementById('pdvPrice').value||0));const total=qty*price;
  const customer=document.getElementById('pdvCustomer').value.trim()||'Cliente balcão';
  const payment=document.getElementById('pdvPayment').value;const note=document.getElementById('pdvNote').value.trim();
- const details={channel:'PDV',summary:`VENDA NO BALCÃO\nCliente: ${customer}\nItem: ${qty}x ${product.id}\nSabores: ${flavors.join(' + ')||'Não informado'}\nAcompanhamentos: ${toppings.join(', ')||'—'}\nFrutas: ${fruits.join(', ')||'—'}\nCaldas: ${sauces.join(', ')||'—'}\nPagamento: ${payment}\nObservação: ${note||'—'}`,phone:'',payment,items:[{size:product.id,qty,unit:price,flavors,toppings,fruits,sauces}],note};
+ let splitPix=0,splitCash=0;if(payment==='Pix e Dinheiro'){splitPix=Math.round(Number(document.getElementById('pdvPixAmount').value||0)*100)/100;splitCash=Math.round(Number(document.getElementById('pdvCashAmount').value||0)*100)/100;if(splitPix<=0||splitCash<=0||Math.round((splitPix+splitCash)*100)!==Math.round(total*100))return alert('Os valores de Pix e dinheiro precisam ser maiores que zero e somar exatamente o total da venda.');}
+ const paymentLabel=payment==='Pix e Dinheiro'?`Pix: ${money(splitPix)} + Dinheiro: ${money(splitCash)}`:payment;
+ const details={channel:'PDV',summary:`VENDA NO BALCÃO\nCliente: ${customer}\nItem: ${qty}x ${product.id}\nSabores: ${flavors.join(' + ')||'Não informado'}\nAcompanhamentos: ${toppings.join(', ')||'—'}\nFrutas: ${fruits.join(', ')||'—'}\nCaldas: ${sauces.join(', ')||'—'}\nPagamento: ${paymentLabel}\nObservação: ${note||'—'}`,phone:'',payment,payment_breakdown:payment==='Pix e Dinheiro'?{pix:splitPix,cash:splitCash}:null,items:[{size:product.id,qty,unit:price,flavors,toppings,fruits,sauces}],note};
  const {data:row,error}=await mpDb.from('orders').insert({customer_name:customer,total,status:'Concluído',details}).select('id,created_at,customer_name,total,status,details').single();
  if(error){console.error(error);return alert('Não foi possível registrar a venda no Supabase: '+(error.message||'erro desconhecido'));}
  orders.unshift({id:row.id,date:new Date(row.created_at).toLocaleString('pt-BR'),name:row.customer_name,total:Number(row.total),status:row.status,phone:'',summary:details.summary,channel:'PDV'});
  localStorage.setItem('mpOrders',JSON.stringify(orders));
- ['pdvCustomer','pdvNote'].forEach(id=>document.getElementById(id).value='');['pdvFlavors','pdvToppings','pdvFruits','pdvSauces'].forEach(id=>{const el=document.getElementById(id);[...el.options].forEach(o=>o.selected=false)});
+ ['pdvCustomer','pdvNote','pdvPixAmount','pdvCashAmount'].forEach(id=>document.getElementById(id).value='');['pdvFlavors','pdvToppings','pdvFruits','pdvSauces'].forEach(id=>{const el=document.getElementById(id);[...el.options].forEach(o=>o.selected=false)});
  document.getElementById('pdvQty').value='1';document.getElementById('pdvPrice').dataset.edited='';document.getElementById('pdvPrice').value=product.price;updatePdvTotal();refreshCash();renderPdvSales();document.getElementById('pdvSaleBackdrop')?.classList.add('hidden');alert('Venda registrada no caixa!');
 }
 document.addEventListener('input',e=>{if(e.target?.id==='pdvQty'||e.target?.id==='pdvPrice'){if(e.target.id==='pdvPrice')e.target.dataset.edited='1';updatePdvTotal();}});
