@@ -385,23 +385,48 @@ async function mpPrintOrder(orderId){
  if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
  const bridge='http://192.168.15.6:8080';
  try{
+  // A MPT-II está interpretando UTF-8 como outra tabela. Teste com CP860 (Português).
+  const cp860={"Ç":128,"ü":129,"é":130,"â":131,"ã":132,"à":133,"Á":134,"ç":135,"ê":136,"Ê":137,"è":138,"Í":139,"Ô":140,"ì":141,"Ã":142,"Â":143,"É":144,"À":145,"È":146,"ô":147,"õ":148,"ò":149,"Ú":150,"ù":151,"Ì":152,"Õ":153,"Ü":154,"¢":155,"£":156,"Ù":157,"₧":158,"Ó":159,"á":160,"í":161,"ó":162,"ú":163,"ñ":164,"Ñ":165,"ª":166,"º":167,"¿":168,"Ò":169,"¬":170,"½":171,"¼":172,"¡":173,"«":174,"»":175,"░":176,"▒":177,"▓":178,"│":179,"┤":180,"╡":181,"╢":182,"╖":183,"╕":184,"╣":185,"║":186,"╗":187,"╝":188,"╜":189,"╛":190,"┐":191,"└":192,"┴":193,"┬":194,"├":195,"─":196,"┼":197,"╞":198,"╟":199,"╚":200,"╔":201,"╩":202,"╦":203,"╠":204,"═":205,"╬":206,"╧":207,"╨":208,"╤":209,"╥":210,"╙":211,"╘":212,"╒":213,"╓":214,"╫":215,"╪":216,"┘":217,"┌":218,"█":219,"▄":220,"▌":221,"▐":222,"▀":223,"α":224,"ß":225,"Γ":226,"π":227,"Σ":228,"σ":229,"µ":230,"τ":231,"Φ":232,"Θ":233,"Ω":234,"δ":235,"∞":236,"φ":237,"ε":238,"∩":239,"≡":240,"±":241,"≥":242,"≤":243,"⌠":244,"⌡":245,"÷":246,"≈":247,"°":248,"∙":249,"·":250,"√":251,"ⁿ":252,"²":253,"■":254};
+  const bytes=[];
+  const push=(...v)=>bytes.push(...v);
+  const text=(value)=>{
+   for(const ch of String(value)){
+    const code=ch.codePointAt(0);
+    if(code<128)bytes.push(code);
+    else if(Object.prototype.hasOwnProperty.call(cp860,ch))bytes.push(cp860[ch]);
+    else bytes.push(63);
+   }
+   bytes.push(10);
+  };
+  const esc=27, gs=29;
+  push(esc,64);       // Inicializar impressora
+  push(esc,116,3);    // Selecionar página de códigos CP860
+  push(esc,97,1);     // Centralizar
+  push(esc,69,1,gs,33,17);
+  text('MP ESQUINA DO AÇAÍ');
+  push(esc,69,0,gs,33,0);
+  text('PEDIDO PARA PREPARAÇÃO');
+  push(esc,97,0);
+  text('--------------------------------');
+  text('Cliente: '+String(order.name||'Cliente'));
+  text('Data: '+String(order.date||''));
+  text('Status: '+String(order.status||'Recebido'));
+  text('--------------------------------');
   const lines=String(order.summary||'Detalhes não disponíveis.').split(/\r?\n/)
    .map(line=>line.replace(/\*/g,'').trim())
    .filter((line,index)=>line&&index!==0&&!/^Cliente:/i.test(line)&&!/^TOTAL:/i.test(line)&&!/^VALOR TOTAL:/i.test(line));
-  const commands=[
-   'ALIGN:center','SIZE:2','BOLD:ON','TEXT:MP ESQUINA DO AÇAÍ','BOLD:OFF','SIZE:1',
-   'TEXT:PEDIDO PARA PREPARAÇÃO','NEWLINE','ALIGN:left',
-   'TEXT:Cliente: '+String(order.name||'Cliente'),
-   'TEXT:Data: '+String(order.date||''),
-   'TEXT:Status: '+String(order.status||'Recebido'),
-   'TEXT:--------------------------------'
-  ];
-  lines.forEach(line=>commands.push('TEXT:'+line));
-  commands.push('TEXT:--------------------------------','ALIGN:right','BOLD:ON','TEXT:TOTAL: '+money(order.total||0),'BOLD:OFF','ALIGN:left','NEWLINE','FEED');
+  lines.forEach(text);
+  text('--------------------------------');
+  push(esc,97,2,esc,69,1);
+  text('TOTAL: '+money(order.total||0));
+  push(esc,69,0,esc,97,0,esc,100,3);
+  const raw=Uint8Array.from(bytes);
+  let binary='';
+  for(let i=0;i<raw.length;i++)binary+=String.fromCharCode(raw[i]);
+  const base64=btoa(binary);
   const printRes=await fetch(bridge+'/print',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({commands})
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({base64})
   });
   const result=await printRes.json().catch(()=>({}));
   if(!printRes.ok||result.success===false){
@@ -409,16 +434,15 @@ async function mpPrintOrder(orderId){
    if(printRes.status===403)throw new Error('O Astos bloqueou a página. No Astos Print, abra Menu → Páginas autorizadas e adicione exatamente: https://mayconalp-tech.github.io');
    throw new Error('O Astos não conseguiu imprimir: '+detail);
   }
-  alert('Pedido enviado para impressão!');
+  alert('Pedido enviado para impressão! Teste de acentuação CP860.');
  }catch(error){
   console.error('Erro ao imprimir pedido:',error);
   const message=String(error?.message||error);
   if(message.includes('Failed to fetch')||message.includes('NetworkError')||message.includes('Load failed')){
-   alert('Não consegui comunicar com o Astos Print. Confira se o servidor está ativo no endereço '+bridge+' e se o Astos está aberto. Se continuar, o Chrome pode estar bloqueando a comunicação entre a página HTTPS e o servidor HTTP local.');
+   alert('Não consegui comunicar com o Astos Print. Confira se o servidor está ativo no endereço '+bridge+' e se o Astos está aberto.');
   }else alert(message);
  }
 }
-
 async function mpOrderAction(orderId,stage){
  const order=orders.find(o=>String(o.id)===String(orderId));if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
  let nextStatus,template;
