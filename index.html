@@ -382,12 +382,38 @@ function mpStartOrderRealtime(){if(!mpAdminSession||mpOrderChannel)return;mpOrde
 
 async function mpTestAstosText(){
  const bridge='http://192.168.15.6:8080';
- const sample='AÇAÍ – PÃO – MAÇÃ – CORAÇÃO – CLIENTE';
  try{
+  // Imprime os acentos como imagem, sem depender da tabela GB2312/CP850/CP860.
+  const canvas=document.createElement('canvas');
+  canvas.width=384; canvas.height=112;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)throw new Error('Não foi possível preparar a imagem de teste.');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,384,112);
+  ctx.fillStyle='#000'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='bold 23px Arial, sans-serif';
+  ctx.fillText('TESTE DE ACENTOS',192,29);
+  ctx.font='bold 23px Arial, sans-serif';
+  ctx.fillText('AÇAÍ PÃO MAÇÃ',192,65);
+  ctx.fillText('CORAÇÃO CLIENTE',192,94);
+  const pixels=ctx.getImageData(0,0,384,112).data;
+  const bytes=[27,64,29,118,48,0,48,0,14,0]; // GS v 0, imagem raster 384 x 112
+  for(let y=0;y<112;y++){
+   for(let xb=0;xb<48;xb++){
+    let value=0;
+    for(let bit=0;bit<8;bit++){
+     const x=xb*8+bit, i=(y*384+x)*4;
+     const dark=pixels[i]<160;
+     if(dark)value|=(0x80>>bit);
+    }
+    bytes.push(value);
+   }
+  }
+  bytes.push(10,10,10);
+  let binary='';
+  for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
   const response=await fetch(bridge+'/print',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({text:'TESTE DE ACENTUAÇÃO\n'+sample+'\n\n'})
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({base64:btoa(binary)})
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.success===false){
@@ -395,9 +421,9 @@ async function mpTestAstosText(){
    if(response.status===403)throw new Error('O Astos bloqueou a página. Em Páginas autorizadas, adicione https://mayconalp-tech.github.io');
    throw new Error('O Astos não aceitou o teste: '+detail);
   }
-  alert('Teste enviado. Confira o papel: os acentos devem aparecer nesta linha:\n'+sample);
+  alert('Teste enviado como imagem. Confira se AÇAÍ, PÃO, MAÇÃ e CORAÇÃO saíram corretamente.');
  }catch(error){
-  console.error('Teste de acentuação Astos:',error);
+  console.error('Teste de acentuação por imagem:',error);
   const message=String(error?.message||error);
   if(message.includes('Failed to fetch')||message.includes('NetworkError')||message.includes('Load failed')){
    alert('Não consegui comunicar com o Astos Print. Confirme se ele está aberto e se o servidor está ativo em '+bridge+'.');
