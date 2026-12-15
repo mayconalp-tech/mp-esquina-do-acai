@@ -678,7 +678,40 @@ async function mpTestAstosText(){
  }
 }
 
-async function mpPrintOrder(orderId){
+
+async function mpPrintOrder(orderId) {
+  const order = orders.find(o => String(o.id) === String(orderId));
+
+  if (!order) {
+    return alert('Não encontrei este pedido. Atualize a lista.');
+  }
+
+  const linhas = [
+    'MP ESQUINA DO AÇAÍ',
+    'PEDIDO PARA PREPARAÇÃO',
+    '--------------------------------',
+    'Cliente: ' + String(order.name || 'Cliente'),
+    'Data: ' + String(order.date || ''),
+    'Status: ' + String(order.status || 'Recebido'),
+    '--------------------------------',
+    '',
+    String(order.summary || 'Detalhes não disponíveis.')
+      .replace(/\*/g, ''),
+    '',
+    '--------------------------------',
+    'TOTAL: ' + money(order.total || 0),
+    '',
+    '',
+    ''
+  ];
+
+  const texto = linhas.join('\n');
+
+  const endereco =
+    'mpimpressao://print?text=' + encodeURIComponent(texto);
+
+  window.location.href = endereco;
+}
  const order=orders.find(o=>String(o.id)===String(orderId));
  if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
  const bridge='http://192.168.15.6:8080';
