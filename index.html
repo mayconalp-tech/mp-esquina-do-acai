@@ -391,7 +391,7 @@ async function mpPrintOrder(orderId){
   if(!health.printer?.connected)throw new Error('O Cleanter está aberto, mas a impressora não está conectada. Abra o Cleanter e selecione a impressora Bluetooth.');
   if(health.printer?.virtual)throw new Error('O Cleanter está no modo de impressora virtual. Selecione a impressora física no aplicativo.');
   const content=[
-   {type:'text',text:'MP ESQUINA DO AÇAÍ',align:'center',bold:true,size:'large'},
+   {type:'text',text:'MP ESQUINA DO AÇAÍ',align:'center',bold:true,size:'small'},
    {type:'text',text:'PEDIDO PARA PREPARAÇÃO',align:'center',bold:true},
    {type:'divider'},
    {type:'text',text:'Cliente: '+(order.name||'Cliente'),bold:true},
@@ -470,20 +470,21 @@ async function sendOrder(){
   if((pay==='Pix'||pay==='Pix e Dinheiro')&&!document.getElementById('pixPaidConfirm').checked)return alert('Faça o pagamento via Pix e marque a confirmação antes de enviar o pedido.');
   if(pay==='Pix e Dinheiro'){splitPix=Math.round(Number(document.getElementById('splitPixAmount').value||0)*100)/100;splitCash=Math.round(Number(document.getElementById('splitCashAmount').value||0)*100)/100;if(splitPix<=0||splitCash<=0||Math.round((splitPix+splitCash)*100)!==Math.round(orderTotal()*100))return alert('Os valores de Pix e dinheiro precisam ser maiores que zero e somar exatamente o total do pedido.');}
   const twoColumnList=(items)=>{const clean=(items||[]).filter(Boolean);if(!clean.length)return '—';const rows=[];for(let i=0;i<clean.length;i+=2)rows.push(clean.slice(i,i+2).join(', '));return rows.join(',\n')};
-  let msg=`🍇 *---MP ESQUINA DO AÇAÍ---*\n\n*Cliente:* ${name}\n*Contato:* ${phone||'—'}\n*Recebimento:* ${fulfill}\n${fulfill==='Entrega'?addr+'\nValor: '+money(deliveryFee):'Retirada no balcão'}\n\n*ITENS:*\n`;
+  let msg=`🍇 ---MP ESQUINA DO AÇAÍ---\n\nCliente: ${name}\nContato: ${phone||'—'}\nRecebimento: ${fulfill}\n${fulfill==='Entrega'?addr:'Retirada no balcão'}\n\nITENS:\n\n`;
   const observations=[];
   cart.forEach((x,i)=>{
-    msg+=`${i+1}) ${x.qty}x ${x.size} VALOR ------ (${money(x.unit)} cada)\n`;
+    msg+=`${i+1}. ${x.qty}x ${x.size} VALOR ------ (${money(x.unit)} cada)\n`;
     const flavors=(x.flavors||[x.flavor]).filter(Boolean);if(flavors.length)msg+=`Sabores: ${flavors.join(', ')}\n`;
-    msg+=`\nAcompanhamentos:\n ${twoColumnList(x.selected?.toppings)}\n\nFrutas: \n${(x.selected?.fruits||[]).join(', ')||'—'}\n\nCaldas: ${(x.selected?.sauces||[]).join(', ')||'—'}\n\nAdicionais: ${(x.selected?.addons||[]).map(addonLabel).join(', ')||'—'}\n\n`;
+    msg+=`\nAcompanhamentos:\n${twoColumnList(x.selected?.toppings)}\n\nFrutas:\n${(x.selected?.fruits||[]).join(', ')||'—'}\n\nCaldas: ${(x.selected?.sauces||[]).join(', ')||'—'}\nAdicionais: ${(x.selected?.addons||[]).map(addonLabel).join(', ')||'—'}\n\n`;
     if(x.note)observations.push(`Item ${i+1}: ${x.note}`);
   });
-  msg+=`*TOTAL: ${money(orderTotal())}*\n*Pagamento:* ${pay==='Pix e Dinheiro'?`Pix: ${money(splitPix)} + Dinheiro: ${money(splitCash)}`:pay}`;
+  if(fulfill==='Entrega')msg+=`Valor da entrega ${money(deliveryFee)}\n`;
+  msg+=`TOTAL: ${money(orderTotal())}\nPagamento: ${pay==='Pix e Dinheiro'?`Pix: ${money(splitPix)} + Dinheiro: ${money(splitCash)}`:pay}`;
   if((pay==='Dinheiro'||pay==='Pix e Dinheiro'))msg+=` — ${document.getElementById('change').value||'sem troco informado'}`;
-  if(pay==='Pix'||pay==='Pix e Dinheiro')msg+=`\n*Chave Pix da loja:* ${settings.pix}`;
-  if((pay==='Pix'||pay==='Pix e Dinheiro')&&settings.ton)msg+=`\n*Link Ton (opcional):* ${settings.ton}`;
+  if(pay==='Pix'||pay==='Pix e Dinheiro')msg+=`\nChave Pix da loja: ${settings.pix}`;
+  if((pay==='Pix'||pay==='Pix e Dinheiro')&&settings.ton)msg+=`\nLink Ton (opcional): ${settings.ton}`;
   const generalNote=document.getElementById('orderNote').value.trim();if(generalNote)observations.push(generalNote);
-  msg+=`\n*Observações:* ${observations.length?observations.join(' | '):'—'}`;
+  msg+=`\nObservações: ${observations.length?observations.join(' | '):'—'}`;
   const waUrl='https://wa.me/'+settings.wa+'?text='+encodeURIComponent(msg);const waWindow=window.open('about:blank','_blank');
   const orderPayload={customer_name:name,total:orderTotal(),status:'Recebido',details:{summary:msg,phone,fulfillment:fulfill,address:addr,delivery_distance_km:fulfill==='Entrega'?deliveryDistanceKm:null,delivery_fee:fulfill==='Entrega'?deliveryFee:0,payment:pay,payment_breakdown:pay==='Pix e Dinheiro'?{pix:splitPix,cash:splitCash}:null,items:cart,order_note:document.getElementById('orderNote').value}};
   try{const {error}=await mpDb.from('orders').insert(orderPayload);if(error){if(waWindow)waWindow.close();console.error('Erro Supabase ao registrar pedido:',error);const extra=[error.code,error.message,error.details,error.hint].filter(Boolean).join('\n');return alert('O Supabase recusou o pedido. Envie esta mensagem para conferirmos:\n'+(extra||'Erro sem detalhes retornados.'));}}
