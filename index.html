@@ -400,7 +400,7 @@ async function mpPrintOrder(orderId){
   };
   const esc=27, gs=29;
   push(esc,64);       // Inicializar impressora
-  push(esc,116,3);    // Selecionar página de códigos CP850
+  push(esc,116,2);    // Selecionar página de códigos CP850 (ESC t 2)
   push(esc,97,1);     // Centralizar
   push(esc,69,1,gs,33,17);
   text('MP ESQUINA DO AÇAÍ');
@@ -434,7 +434,7 @@ async function mpPrintOrder(orderId){
    if(printRes.status===403)throw new Error('O Astos bloqueou a página. No Astos Print, abra Menu → Páginas autorizadas e adicione exatamente: https://mayconalp-tech.github.io');
    throw new Error('O Astos não conseguiu imprimir: '+detail);
   }
-  alert('Pedido enviado para impressão! Teste de acentuação CP850.');
+  alert('Pedido enviado para impressão! Teste CP850 corrigido (ESC t 2).');
  }catch(error){
   console.error('Erro ao imprimir pedido:',error);
   const message=String(error?.message||error);
