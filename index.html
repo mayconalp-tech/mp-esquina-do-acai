@@ -102,7 +102,7 @@
 </div></div></section>
 <div id="pdvPickerModal" class="pdv-picker-backdrop hidden" onclick="if(event.target===this)closePdvPicker()"><div class="pdv-picker-panel"><div class="row"><h3 id="pdvPickerTitle">Escolha</h3><button type="button" class="light smallbtn" onclick="closePdvPicker()">Fechar</button></div><div id="pdvPickerOptions" class="pdv-picker-options"></div><button type="button" id="pdvPickerDone" class="primary" style="width:100%;margin-top:12px" onclick="closePdvPicker()">Confirmar seleção</button></div></div>
 <section id="pdvSalesPage" class="hidden admin"><div class="section"><div class="row"><h2>Vendas no PDV</h2><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div id="pdvSalesList" class="pdv-sales-list"></div></div></section>
-<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Pedidos</h2><button type="button" class="light smallbtn" id="mpSoundButton" onclick="mpEnableOrderSound()">🔔 Som automático / testar</button><button type="button" class="light smallbtn" onclick="mpTestAstosText()">🧪 Testar acentos</button><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div class="orders-tabs"><button id="tabArrived" class="primary active" onclick="setOrderTab('arrived')">Chegou agora <span id="arrivedCount"></span></button><button id="tabPreparing" class="light" onclick="setOrderTab('preparing')">Em preparação</button><button id="tabFinished" class="light" onclick="setOrderTab('finished')">Finalizados</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
+<section id="ordersPage" class="hidden"><div class="section"><div class="row"><h2>Pedidos</h2><button type="button" class="light smallbtn" id="mpSoundButton" onclick="mpEnableOrderSound()">🔔 Som automático / testar</button><button type="button" class="primary smallbtn" onclick="show('pdv')">Voltar ao PDV</button></div><div class="orders-tabs"><button id="tabArrived" class="primary active" onclick="setOrderTab('arrived')">Chegou agora <span id="arrivedCount"></span></button><button id="tabPreparing" class="light" onclick="setOrderTab('preparing')">Em preparação</button><button id="tabFinished" class="light" onclick="setOrderTab('finished')">Finalizados</button></div><div id="ordersList" class="orders-page-list"></div></div></section>
 </main><nav id="adminBottomNav" class="admin-bottom-nav hidden"><button id="bottomPdvBtn" class="light" onclick="show('pdv')">🧾 PDV</button><button id="bottomOrdersBtn" class="light" onclick="show('ordersPage')">📋 Pedidos</button><button id="bottomSettingsBtn" class="light" onclick="show('admin')">⚙️ Configurações</button></nav><div class="footer">MP Esquina do Açaí • O melhor que tá tendo é aqui!</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -310,256 +310,10 @@ function mpPublicBundle(){
   delete safeSettings.pass;
   return {data,settings:safeSettings};
 }
-
-package br.com.mpimpressao
-
-import android.Manifest
-import android.app.Activity
-import android.app.AlertDialog
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothDevice
-import android.bluetooth.BluetoothManager
-import android.bluetooth.BluetoothSocket
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
-import android.os.Bundle
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
-import java.util.UUID
-import kotlin.concurrent.thread
-
-class MainActivity : Activity() {
-
-    private val uuid = UUID.fromString(
-        "00001101-0000-1000-8000-00805F9B34FB"
-    )
-
-    private var socket: BluetoothSocket? = null
-    private lateinit var status: TextView
-    private var pedidoPendente: String? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(35, 45, 35, 35)
-
-        val titulo = TextView(this)
-        titulo.text = "MP IMPRESSÃO"
-        titulo.textSize = 26f
-
-        status = TextView(this)
-        status.text = "Impressora não conectada"
-        status.textSize = 17f
-
-        val conectar = Button(this)
-        conectar.text = "Conectar à MPT-II"
-        conectar.setOnClickListener { verificarPermissao() }
-
-        val teste = Button(this)
-        teste.text = "Imprimir teste"
-        teste.setOnClickListener { imprimirTeste() }
-
-        layout.addView(titulo)
-        layout.addView(status)
-        layout.addView(conectar)
-        layout.addView(teste)
-
-        setContentView(layout)
-
-        receberPedido(intent)
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        receberPedido(intent)
-    }
-
-    private fun receberPedido(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_VIEW) return
-
-        val uri: Uri = intent.data ?: return
-        if (uri.scheme != "mpimpressao" || uri.host != "print") return
-
-        val texto = uri.getQueryParameter("text")
-
-        if (texto.isNullOrBlank()) {
-            AlertDialog.Builder(this)
-                .setMessage("O pedido recebido está vazio.")
-                .setPositiveButton("OK", null)
-                .show()
-            return
-        }
-
-        pedidoPendente = texto
-
-        if (socket?.isConnected == true) {
-            imprimirPedidoPendente()
-        } else {
-            AlertDialog.Builder(this)
-                .setTitle("Impressora não conectada")
-                .setMessage(
-                    "Conecte à MPT-II e depois solicite a impressão novamente pelo pedido no painel."
-                )
-                .setPositiveButton("OK", null)
-                .show()
-        }
-    }
-
-    private fun verificarPermissao() {
-        if (Build.VERSION.SDK_INT >= 31 &&
-            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(
-                arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 100
-            )
-        } else {
-            listarImpressoras()
-        }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(
-            requestCode, permissions, grantResults
-        )
-
-        if (requestCode == 100 &&
-            grantResults.isNotEmpty() &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED
-        ) {
-            listarImpressoras()
-        }
-    }
-
-    @Suppress("MissingPermission")
-    private fun listarImpressoras() {
-        try {
-            val manager =
-                getSystemService(BLUETOOTH_SERVICE) as BluetoothManager
-
-            val adapter: BluetoothAdapter? = manager.adapter
-
-            if (adapter == null || !adapter.isEnabled) {
-                status.text = "Ative o Bluetooth do celular"
-                return
-            }
-
-            val dispositivos = adapter.bondedDevices.toList()
-
-            if (dispositivos.isEmpty()) {
-                status.text = "Nenhuma impressora pareada"
-                return
-            }
-
-            val nomes = dispositivos.map {
-                "${it.name ?: "Dispositivo"} - ${it.address}"
-            }.toTypedArray()
-
-            AlertDialog.Builder(this)
-                .setTitle("Escolha sua impressora")
-                .setItems(nomes) { _, posicao ->
-                    conectar(dispositivos[posicao])
-                }
-                .show()
-
-        } catch (e: Exception) {
-            status.text = "Erro ao acessar Bluetooth"
-        }
-    }
-
-    @Suppress("MissingPermission")
-    private fun conectar(device: BluetoothDevice) {
-        status.text = "Conectando..."
-
-        thread {
-            try {
-                socket?.close()
-
-                val novoSocket =
-                    device.createRfcommSocketToServiceRecord(uuid)
-
-                novoSocket.connect()
-                socket = novoSocket
-
-                runOnUiThread {
-                    status.text = "Impressora conectada!"
-                }
-
-            } catch (e: Exception) {
-                runOnUiThread {
-                    status.text = "Falha na conexão"
-                }
-            }
-        }
-    }
-
-    private fun imprimirTeste() {
-        enviarParaImpressora(
-            "MP ESQUINA DO ACAI\nTESTE DE IMPRESSAO\n\n\n"
-        )
-    }
-
-    private fun imprimirPedidoPendente() {
-        val texto = pedidoPendente ?: return
-        pedidoPendente = null
-        enviarParaImpressora(texto)
-    }
-
-    private fun enviarParaImpressora(texto: String) {
-        thread {
-            try {
-                val impressora = socket
-                    ?: throw Exception("Impressora não conectada")
-
-                if (!impressora.isConnected) {
-                    throw Exception("Impressora desconectada")
-                }
-
-                impressora.outputStream.write(
-                    texto.toByteArray(Charsets.UTF_8)
-                )
-                impressora.outputStream.write(
-                    byteArrayOf(10, 10, 10)
-                )
-                impressora.outputStream.flush()
-
-                runOnUiThread {
-                    status.text = "Impressão enviada!"
-                }
-
-            } catch (e: Exception) {
-                runOnUiThread {
-                    status.text = "Erro ao imprimir: ${e.message}"
-                    AlertDialog.Builder(this)
-                        .setMessage("Não foi possível imprimir o pedido.")
-                        .setPositiveButton("OK", null)
-                        .show()
-                }
-            }
-        }
-    }
-
-    override fun onDestroy() {
-        try {
-            socket?.close()
-        } catch (_: Exception) {
-        }
-        super.onDestroy()
-    }
-}
-
+function mpSaveLocal(){
   localStorage.setItem('mpData',JSON.stringify(data));
-  const safeSettings={...settings}; delete safeSettings.pass;
+  const safeSettings={...settings};
+  delete safeSettings.pass;
   localStorage.setItem('mpSettings',JSON.stringify(safeSettings));
   localStorage.setItem('mpOrders',JSON.stringify(orders));
 }
@@ -679,100 +433,26 @@ async function mpTestAstosText(){
 }
 
 
-async function mpPrintOrder(orderId) {
-  const order = orders.find(o => String(o.id) === String(orderId));
-
-  if (!order) {
-    return alert('Não encontrei este pedido. Atualize a lista.');
-  }
-
-  const linhas = [
+function mpPrintOrder(orderId){
+  const order=orders.find(o=>String(o.id)===String(orderId));
+  if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
+  const texto=[
     'MP ESQUINA DO AÇAÍ',
     'PEDIDO PARA PREPARAÇÃO',
     '--------------------------------',
-    'Cliente: ' + String(order.name || 'Cliente'),
-    'Data: ' + String(order.date || ''),
-    'Status: ' + String(order.status || 'Recebido'),
+    'Cliente: '+String(order.name||'Cliente'),
+    'Data: '+String(order.date||''),
+    'Status: '+String(order.status||'Recebido'),
     '--------------------------------',
     '',
-    String(order.summary || 'Detalhes não disponíveis.')
-      .replace(/\*/g, ''),
+    String(order.summary||'Detalhes não disponíveis.').replace(/\*/g,''),
     '',
     '--------------------------------',
-    'TOTAL: ' + money(order.total || 0),
-    '',
-    '',
-    ''
-  ];
-
-  const texto = linhas.join('\n');
-
-  const endereco =
-    'mpimpressao://print?text=' + encodeURIComponent(texto);
-
-  window.location.href = endereco;
-}
- const order=orders.find(o=>String(o.id)===String(orderId));
- if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
- const bridge='http://192.168.15.6:8080';
- try{
-  // A MPT-II está interpretando UTF-8 como outra tabela. Teste com CP860 (Português).
-  const cp860={"Ç":128,"ü":129,"é":130,"â":131,"ã":132,"à":133,"Á":134,"ç":135,"ê":136,"Ê":137,"è":138,"Í":139,"Ô":140,"ì":141,"Ã":142,"Â":143,"É":144,"À":145,"È":146,"ô":147,"õ":148,"ò":149,"Ú":150,"ù":151,"Ì":152,"Õ":153,"Ü":154,"¢":155,"£":156,"Ù":157,"₧":158,"Ó":159,"á":160,"í":161,"ó":162,"ú":163,"ñ":164,"Ñ":165,"ª":166,"º":167,"¿":168,"Ò":169,"¬":170,"½":171,"¼":172,"¡":173,"«":174,"»":175,"░":176,"▒":177,"▓":178,"│":179,"┤":180,"╡":181,"╢":182,"╖":183,"╕":184,"╣":185,"║":186,"╗":187,"╝":188,"╜":189,"╛":190,"┐":191,"└":192,"┴":193,"┬":194,"├":195,"─":196,"┼":197,"╞":198,"╟":199,"╚":200,"╔":201,"╩":202,"╦":203,"╠":204,"═":205,"╬":206,"╧":207,"╨":208,"╤":209,"╥":210,"╙":211,"╘":212,"╒":213,"╓":214,"╫":215,"╪":216,"┘":217,"┌":218,"█":219,"▄":220,"▌":221,"▐":222,"▀":223,"α":224,"ß":225,"Γ":226,"π":227,"Σ":228,"σ":229,"µ":230,"τ":231,"Φ":232,"Θ":233,"Ω":234,"δ":235,"∞":236,"φ":237,"ε":238,"∩":239,"≡":240,"±":241,"≥":242,"≤":243,"⌠":244,"⌡":245,"÷":246,"≈":247,"°":248,"∙":249,"·":250,"√":251,"ⁿ":252,"²":253,"■":254};
-  const bytes=[];
-  const push=(...v)=>bytes.push(...v);
-  const text=(value)=>{
-   for(const ch of String(value)){
-    const code=ch.codePointAt(0);
-    if(code<128)bytes.push(code);
-    else if(Object.prototype.hasOwnProperty.call(cp860,ch))bytes.push(cp860[ch]);
-    else bytes.push(63);
-   }
-   bytes.push(10);
-  };
-  const esc=27, gs=29;
-  push(esc,64);       // Inicializar impressora
-  push(esc,116,3);    // Selecionar página de códigos CP860
-  push(esc,97,1);     // Centralizar
-  push(esc,69,1,gs,33,17);
-  text('MP ESQUINA DO AÇAÍ');
-  push(esc,69,0,gs,33,0);
-  text('PEDIDO PARA PREPARAÇÃO');
-  push(esc,97,0);
-  text('--------------------------------');
-  text('Cliente: '+String(order.name||'Cliente'));
-  text('Data: '+String(order.date||''));
-  text('Status: '+String(order.status||'Recebido'));
-  text('--------------------------------');
-  const lines=String(order.summary||'Detalhes não disponíveis.').split(/\r?\n/)
-   .map(line=>line.replace(/\*/g,'').trim())
-   .filter((line,index)=>line&&index!==0&&!/^Cliente:/i.test(line)&&!/^TOTAL:/i.test(line)&&!/^VALOR TOTAL:/i.test(line));
-  lines.forEach(text);
-  text('--------------------------------');
-  push(esc,97,2,esc,69,1);
-  text('TOTAL: '+money(order.total||0));
-  push(esc,69,0,esc,97,0,esc,100,3);
-  const raw=Uint8Array.from(bytes);
-  let binary='';
-  for(let i=0;i<raw.length;i++)binary+=String.fromCharCode(raw[i]);
-  const base64=btoa(binary);
-  const printRes=await fetch(bridge+'/print',{
-   method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({base64})
-  });
-  const result=await printRes.json().catch(()=>({}));
-  if(!printRes.ok||result.success===false){
-   const detail=result.message||result.error||('Resposta HTTP '+printRes.status);
-   if(printRes.status===403)throw new Error('O Astos bloqueou a página. No Astos Print, abra Menu → Páginas autorizadas e adicione exatamente: https://mayconalp-tech.github.io');
-   throw new Error('O Astos não conseguiu imprimir: '+detail);
-  }
-  alert('Pedido enviado para impressão! Teste de acentuação CP860.');
- }catch(error){
-  console.error('Erro ao imprimir pedido:',error);
-  const message=String(error?.message||error);
-  if(message.includes('Failed to fetch')||message.includes('NetworkError')||message.includes('Load failed')){
-   alert('Não consegui comunicar com o Astos Print. Confira se o servidor está ativo no endereço '+bridge+' e se o Astos está aberto.');
-  }else alert(message);
- }
+    'TOTAL: '+money(order.total||0),
+    '', '', ''
+  ].join('\n');
+  // Abre o aplicativo MP Impressão Novo somente após tocar em Imprimir.
+  window.location.href='mpimpressao://print?text='+encodeURIComponent(texto);
 }
 async function mpOrderAction(orderId,stage){
  const order=orders.find(o=>String(o.id)===String(orderId));if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
