@@ -451,8 +451,14 @@ function mpPrintOrder(orderId){
     'TOTAL: '+money(order.total||0),
     '', '', ''
   ].join('\n');
-  // Abre o aplicativo MP Impressão Novo somente após tocar em Imprimir.
-  window.location.href='mpimpressao://print?text='+encodeURIComponent(texto);
+
+  // Abre o MP Impressão Novo somente quando o usuário toca em Imprimir.
+  const link=document.createElement('a');
+  link.href='mpimpressao://print?text='+encodeURIComponent(texto);
+  link.style.display='none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 }
 async function mpOrderAction(orderId,stage){
  const order=orders.find(o=>String(o.id)===String(orderId));if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
