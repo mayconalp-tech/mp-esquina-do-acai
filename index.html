@@ -349,8 +349,13 @@ async function mpLoadRemoteSettings(){
     mpSaveLocal();
   }else if(mpAdminSession){
     // Primeiro acesso: somente o administrador autenticado pode gravar a configuração inicial.
-    const {error:seedError}=await mpDb.from('store_settings').update({data:mpPublicBundle(),updated_at:new Date().toISOString()}).eq('id',1);
-    if(seedError) console.error('Não foi possível iniciar as configurações remotas:',seedError);
+    const {data:seededRow,error:seedError}=await mpDb.from('store_settings').update({data:mpPublicBundle(),updated_at:new Date().toISOString()}).eq('id',1).select('id').maybeSingle();
+    if(seedError) {
+      console.error('Não foi possível iniciar as configurações remotas:',seedError);
+      throw new Error('O Supabase recusou a gravação inicial das configurações: '+[seedError.code,seedError.message,seedError.details,seedError.hint].filter(Boolean).join(' | '));
+    }
+    if(!seededRow) throw new Error('O registro store_settings com id=1 não foi atualizado. Verifique se a política de UPDATE permite ao administrador gravar esse registro.');
+    console.log('Configurações iniciais gravadas no Supabase.');
   }
   if(!Array.isArray(data.sizes)||!data.sizes.length)data=JSON.parse(localStorage.getItem('mpData')||'null')||defaults;
   size=data.sizes[0];
@@ -495,7 +500,13 @@ async function login(){
   mpAdminSession=authData.session;
   mpUnlockOrderAudio();
   document.getElementById('adminPass').value='';
-  await mpLoadRemoteSettings();
+  try {
+    await mpLoadRemoteSettings();
+  } catch(syncError) {
+    console.error('Falha ao sincronizar configurações ao entrar no ADM:',syncError);
+    alert('O ADM entrou, mas não foi possível sincronizar as configurações com o Supabase.\n\nDetalhe: '+(syncError?.message||String(syncError)));
+    return;
+  }
   show('pdv');
   loadAdmin();
   await mpLoadOrders();
