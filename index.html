@@ -211,7 +211,7 @@ async function saveSettings(){
  document.getElementById('shopTitle').textContent=settings.shopName;
  document.getElementById('shopTagline').textContent=settings.shopPhrase;
  document.title=settings.shopName+' | Pedidos';
- persist();await mpSaveRemote();applyHeaderPhoto();alert('Configurações salvas e sincronizadas.');togglePayment();
+ mpSaveLocal();try{await mpSaveRemote();applyHeaderPhoto();alert('Configurações salvas e sincronizadas.');}catch(error){console.error('Erro ao salvar configurações:',error);alert('As alterações ficaram salvas apenas neste aparelho, mas não foram sincronizadas.\n\nDetalhe: '+(error?.message||String(error)));}togglePayment();
 }
 const pdvPickerConfig={sizes:{title:'Escolha o tamanho',id:'pdvSize',label:'pdvSizeLabel',multi:false},flavors:{title:'Escolha até 2 sabores',id:'pdvFlavors',label:'pdvFlavorsLabel',multi:true},toppings:{title:'Escolha os acompanhamentos',id:'pdvToppings',label:'pdvToppingsLabel',multi:true},fruits:{title:'Escolha as frutas',id:'pdvFruits',label:'pdvFruitsLabel',multi:true},sauces:{title:'Escolha as caldas',id:'pdvSauces',label:'pdvSaucesLabel',multi:true}};
 let activePdvPicker='';
@@ -319,10 +319,16 @@ function mpSaveLocal(){
   localStorage.setItem('mpOrders',JSON.stringify(orders));
 }
 async function mpSaveRemote(){
-  if(!mpAdminSession || !mpRemoteReady) return;
+  if(!mpAdminSession) throw new Error('Sessão administrativa não encontrada. Saia do ADM e entre novamente.');
+  if(!mpRemoteReady) throw new Error('As configurações remotas ainda estão carregando. Aguarde alguns segundos e tente novamente.');
   const payload={data:mpPublicBundle(),updated_at:new Date().toISOString()};
-  const {error}=await mpDb.from('store_settings').update(payload).eq('id',1);
-  if(error){console.error('Falha ao sincronizar configurações:',error);alert('Não foi possível sincronizar as alterações. Confira se o ADM está conectado e tente salvar novamente.');}
+  const {data:updated,error}=await mpDb.from('store_settings').update(payload).eq('id',1).select('id').maybeSingle();
+  if(error){
+    console.error('Falha ao sincronizar configurações:',error);
+    throw new Error([error.code,error.message,error.details,error.hint].filter(Boolean).join(' | ') || 'Erro desconhecido do Supabase.');
+  }
+  if(!updated) throw new Error('Nenhuma configuração foi atualizada na tabela store_settings (id=1). Verifique se esse registro existe e se a política de atualização do Supabase permite ao usuário administrativo alterá-lo.');
+  return true;
 }
 function persist(){
   mpSaveLocal();
