@@ -78,7 +78,7 @@
 <section id="adminLogin" class="hidden"><div class="card" style="max-width:440px;margin:28px auto"><h2>Acesso administrativo</h2><p class="muted">Digite sua senha para acessar o painel da loja.</p><div class="field"><label>Senha de acesso</label><input id="adminPass" type="text" name="admin-access-code" autocomplete="current-password" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')login()"></div><button class="primary" style="width:100%" onclick="login()">Entrar</button><button type="button" class="light" style="width:100%;margin-top:8px" onclick="show('homeChoice')">Voltar pra interface</button><p class="muted">Acesso protegido. A senha é validada pelo sistema de autenticação da loja.</p></div></section>
 <section id="admin" class="hidden admin"><div class="section"><div class="row"><h2>Painel da loja</h2><button class="light smallbtn" onclick="show('homeChoice')">Voltar pra interface</button><button class="danger smallbtn" onclick="logout()">Sair</button></div>
 <div class="mp-subnav"><button class="primary" onclick="show('admin')">⚙️ Configurações</button><button class="light" onclick="show('pdv')">🧾 PDV / Caixa</button><button class="light" onclick="show('ordersPage')">📋 Pedidos</button></div>
-<details class="settings-fold"><summary>Configurações</summary><div class="settings-fold-body"><div class="card"><h3>Configurações</h3><div class="field"><label>Funcionamento da loja para a Malú</label><select id="storeOpen"><option value="true">Aberto: receber pedidos</option><option value="false">Fechado: bloquear pedidos</option></select><p class="muted">Quando estiver fechado, a Malú avisará os clientes e não permitirá iniciar, editar ou confirmar pedidos.</p></div><div class="field"><label>Nome da loja</label><input id="shopName" placeholder="Nome da loja"></div><div class="field"><label>Frase abaixo do nome</label><input id="shopPhrase" placeholder="Monte seu pedido do seu jeito"></div><div class="field"><label>Foto de fundo atrás da logo e do nome</label><input id="headerPhotoInput" type="file" accept="image/*" onchange="handleHeaderPhoto(this)"><div class="photo-help">Somente o ADM pode trocar esta foto. Ela aparecerá para todos os clientes.</div><button type="button" class="light smallbtn" onclick="removeHeaderPhoto()">Remover foto de fundo</button></div><div class="field"><label>WhatsApp que recebe pedidos (com DDI)</label><input id="waNumber" value="5581985174336"></div><div class="field"><label>Link de pagamento Ton (opcional)</label><input id="tonLink" placeholder="https://..."></div><div class="field"><label>Chave Pix (celular)</label><input id="pixKey" placeholder="Digite a chave Pix"></div><div class="itemline"><h4>Taxas de entrega por distância</h4><div class="field"><label>Endereço de origem da loja</label><input id="deliveryOrigin" value="Travessa Capitão Aurélio de Araújo, 554, Iputinga, Recife, PE, Brasil"></div><div class="grid"><div class="field"><label>Até 1 km (R$)</label><input id="deliveryBand1" type="number" min="0" step="0.01"></div><div class="field"><label>Acima de 1 até 3 km (R$)</label><input id="deliveryBand3" type="number" min="0" step="0.01"></div><div class="field"><label>Acima de 3 até 5 km (R$)</label><input id="deliveryBand5" type="number" min="0" step="0.01"></div><div class="field"><label>Por km excedente acima de 5 km (R$)</label><input id="deliveryExtraKm" type="number" min="0" step="0.01"></div></div><p class="muted">Acima de 5 km, a distância excedente é arredondada para o próximo quilômetro completo.</p></div><div class="field"><label>Mensagem WhatsApp — pedido recebido</label><textarea id="msgReceived" rows="3" placeholder="Olá, {nome}! Recebemos seu pedido e ele já está sendo preparado. 💜"></textarea><p class="muted">Use {nome} para inserir o nome do cliente.</p></div><div class="field"><label>Mensagem WhatsApp — pedido pronto</label><textarea id="msgReady" rows="3" placeholder="Olá, {nome}! Seu pedido está pronto e estamos finalizando tudo para você. 💜"></textarea><p class="muted">Use {nome} para inserir o nome do cliente.</p></div><div class="field"><label>Mensagem — pedido aceito</label><textarea id="msgAccepted" rows="2" placeholder="Olá, {nome}! Seu pedido foi aceito e já entrou na preparação. 💜"></textarea></div><div class="field"><label>Mensagem — pedido rejeitado</label><textarea id="msgRejected" rows="2" placeholder="Olá, {nome}. Não conseguimos aceitar seu pedido neste momento. Fale conosco pelo WhatsApp."></textarea></div><div class="field"><label>Mensagem — em preparação</label><textarea id="msgPreparing" rows="2" placeholder="Olá, {nome}! Seu pedido está em preparação. 💜"></textarea></div><div class="field"><label>Mensagem — pedido finalizado</label><textarea id="msgFinished" rows="2" placeholder="Olá, {nome}! Seu pedido foi finalizado e está pronto. 💜"></textarea></div><p class="muted">Use {nome} para inserir o nome do cliente. Ao mudar o status, o WhatsApp abrirá com a mensagem pronta para enviar.</p><button type="button" id="saveStoreSettingsButton" class="primary" onclick="window.saveSettings()">Salvar configurações</button><p id="saveStoreSettingsStatus" class="muted" role="status" aria-live="polite"></p></div></div></details></div><div class="section"><details class="settings-fold"><summary>Alterar senha administrativa</summary><div class="settings-fold-body"><div class="card"><p class="muted">A senha será alterada na conta segura do Supabase.</p><div class="field"><label>Nova senha</label><input id="newAdminPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Digite a nova senha"></div><div class="field"><label>Confirmar nova senha</label><input id="confirmAdminPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Digite novamente"></div><button type="button" class="primary" onclick="changeAdminPassword()">Atualizar senha</button></div></div></details></div>
+<details class="settings-fold"><summary>Configurações</summary><div class="settings-fold-body"><div class="card"><h3>Configurações</h3><div class="field"><label>Funcionamento da loja para a Malú</label><select id="storeOpen"><option value="true">Aberto: receber pedidos</option><option value="false">Fechado: bloquear pedidos</option></select><p class="muted">Quando estiver fechado, a Malú avisará os clientes e não permitirá iniciar, editar ou confirmar pedidos.</p></div><div class="field"><label>Nome da loja</label><input id="shopName" placeholder="Nome da loja"></div><div class="field"><label>Frase abaixo do nome</label><input id="shopPhrase" placeholder="Monte seu pedido do seu jeito"></div><div class="field"><label>Foto de fundo atrás da logo e do nome</label><input id="headerPhotoInput" type="file" accept="image/*" onchange="handleHeaderPhoto(this)"><div class="photo-help">Somente o ADM pode trocar esta foto. Ela aparecerá para todos os clientes.</div><button type="button" class="light smallbtn" onclick="removeHeaderPhoto()">Remover foto de fundo</button></div><div class="field"><label>WhatsApp que recebe pedidos (com DDI)</label><input id="waNumber" value="5581985174336"></div><div class="field"><label>Link de pagamento Ton (opcional)</label><input id="tonLink" placeholder="https://..."></div><div class="field"><label>Chave Pix (celular)</label><input id="pixKey" placeholder="Digite a chave Pix"></div><div class="itemline"><h4>Taxas de entrega por distância</h4><div class="field"><label>Endereço de origem da loja</label><input id="deliveryOrigin" value="Travessa Capitão Aurélio de Araújo, 554, Iputinga, Recife, PE, Brasil"></div><div class="grid"><div class="field"><label>Até 1 km (R$)</label><input id="deliveryBand1" type="number" min="0" step="0.01"></div><div class="field"><label>Acima de 1 até 3 km (R$)</label><input id="deliveryBand3" type="number" min="0" step="0.01"></div><div class="field"><label>Acima de 3 até 5 km (R$)</label><input id="deliveryBand5" type="number" min="0" step="0.01"></div><div class="field"><label>Por km excedente acima de 5 km (R$)</label><input id="deliveryExtraKm" type="number" min="0" step="0.01"></div></div><p class="muted">Acima de 5 km, a distância excedente é arredondada para o próximo quilômetro completo.</p></div><div class="field"><label>Mensagem WhatsApp — pedido recebido</label><textarea id="msgReceived" rows="3" placeholder="Olá, {nome}! Recebemos seu pedido e ele já está sendo preparado. 💜"></textarea><p class="muted">Use {nome} para inserir o nome do cliente.</p></div><div class="field"><label>Mensagem WhatsApp — pedido pronto</label><textarea id="msgReady" rows="3" placeholder="Olá, {nome}! Seu pedido está pronto e estamos finalizando tudo para você. 💜"></textarea><p class="muted">Use {nome} para inserir o nome do cliente.</p></div><div class="field"><label>Mensagem — pedido aceito</label><textarea id="msgAccepted" rows="2" placeholder="Olá, {nome}! Seu pedido foi aceito e já entrou na preparação. 💜"></textarea></div><div class="field"><label>Mensagem — pedido rejeitado</label><textarea id="msgRejected" rows="2" placeholder="Olá, {nome}. Não conseguimos aceitar seu pedido neste momento. Fale conosco pelo WhatsApp."></textarea></div><div class="field"><label>Mensagem — em preparação</label><textarea id="msgPreparing" rows="2" placeholder="Olá, {nome}! Seu pedido está em preparação. 💜"></textarea></div><div class="field"><label>Mensagem — pedido finalizado</label><textarea id="msgFinished" rows="2" placeholder="Olá, {nome}! Seu pedido foi finalizado e está pronto. 💜"></textarea></div><p class="muted">Use {nome} para inserir o nome do cliente. Ao mudar o status, o WhatsApp abrirá com a mensagem pronta para enviar.</p><button type="button" id="saveStoreSettingsButton" class="primary" onclick="saveSettings()">Salvar configurações</button><p id="saveStoreSettingsStatus" class="muted" role="status" aria-live="polite"></p></div></div></details></div><div class="section"><details class="settings-fold"><summary>Alterar senha administrativa</summary><div class="settings-fold-body"><div class="card"><p class="muted">A senha será alterada na conta segura do Supabase.</p><div class="field"><label>Nova senha</label><input id="newAdminPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Digite a nova senha"></div><div class="field"><label>Confirmar nova senha</label><input id="confirmAdminPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Digite novamente"></div><button type="button" class="primary" onclick="changeAdminPassword()">Atualizar senha</button></div></div></details></div>
 <div class="section"><details class="settings-fold"><summary>Gerenciar cardápio</summary><div class="settings-fold-body"><div class="card"><h3>Gerenciar cardápio</h3><p class="muted">Edite a lista de sabores, acompanhamentos, frutas e caldas. Separe os nomes por vírgula.</p><div class="field"><label>Sabores</label><textarea id="editFlavors" rows="3"></textarea></div><div class="field"><label>Acompanhamentos</label><textarea id="editToppings" rows="3"></textarea></div><div class="field"><label>Frutas</label><textarea id="editFruits" rows="2"></textarea></div><div class="field"><label>Caldas</label><textarea id="editSauces" rows="2"></textarea></div><button class="primary" onclick="saveMenu()">Salvar cardápio</button></div></div></details></div>
 <div class="section"><details class="settings-fold"><summary>Preços e regras dos tamanhos</summary><div class="settings-fold-body"><div class="card"><h3>Preços e regras dos tamanhos</h3><p class="muted">H1/H2 permitem acompanhamentos e frutas livres, com até 2 caldas incluídas.</p><div id="sizeAdmin"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="light smallbtn" onclick="addSize()">+ Adicionar tamanho</button><button class="primary" onclick="saveSizes()">Salvar tamanhos</button></div><div class="field"><label>Preço de acompanhamento extra (R$)</label><input id="extraPrice" type="number" step=".01" value="2"></div><div class="field"><label>Preço de paçoca extra (R$)</label><input id="pacocaPrice" type="number" step=".01" value="1"></div><div class="field"><label>Preço de calda extra (R$)</label><input id="saucePrice" type="number" step=".01" value="2"></div><button class="primary" onclick="saveExtras()">Salvar valores extras</button></div></div></details></div><div class="section"><details class="settings-fold"><summary>Pedidos desta sessão/dispositivo</summary><div class="settings-fold-body"><div class="card"><h3>Pedidos desta sessão/dispositivo</h3><button type="button" class="light orders-open" onclick="show('ordersPage')"><span>Ver todos os pedidos</span><span>➜</span></button></div></div></details></div></section>
 
@@ -200,6 +200,385 @@ function applyHeaderPhoto(){const header=document.getElementById('storeHeader');
 function handleHeaderPhoto(input){const file=input.files&&input.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');input.value='';return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const maxW=1400,maxH=700,scale=Math.min(1,maxW/img.width,maxH/img.height),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);settings.headerPhoto=canvas.toDataURL('image/jpeg',.78);try{persist();applyHeaderPhoto();alert('Foto de fundo atualizada!')}catch(e){settings.headerPhoto='';alert('A imagem ficou muito grande para salvar. Escolha uma foto menor.')}};img.onerror=()=>alert('Não foi possível abrir essa imagem.');img.src=reader.result};reader.readAsDataURL(file)}
 function removeHeaderPhoto(){settings.headerPhoto='';persist();applyHeaderPhoto();const input=document.getElementById('headerPhotoInput');if(input)input.value='';alert('Foto de fundo removida.')}
 async function saveSettings(){
+ const button=document.getElementById('saveStoreSettingsButton');
+ const status=document.getElementById('saveStoreSettingsStatus');
+ if(button){button.disabled=true;button.textContent='Salvando...';}
+ if(status)status.textContent='Toque recebido. Salvando configurações...';
+ try{
+  settings.storeOpen=document.getElementById('storeOpen').value==='true';
+  settings.shopName=document.getElementById('shopName').value.trim()||'MP Esquina do Açaí';
+  settings.shopPhrase=document.getElementById('shopPhrase').value.trim();
+  settings.wa=document.getElementById('waNumber').value.replace(/\D/g,'');
+  settings.ton=document.getElementById('tonLink').value.trim();
+  settings.pix=document.getElementById('pixKey').value.trim();
+  settings.deliveryOrigin=document.getElementById('deliveryOrigin').value.trim()||'Travessa Capitão Aurélio de Araújo, 554, Iputinga, Recife, PE, Brasil';
+  settings.deliveryBand1=Math.max(0,Number(document.getElementById('deliveryBand1').value||0));
+  settings.deliveryBand3=Math.max(0,Number(document.getElementById('deliveryBand3').value||0));
+  settings.deliveryBand5=Math.max(0,Number(document.getElementById('deliveryBand5').value||0));
+  settings.deliveryExtraKm=Math.max(0,Number(document.getElementById('deliveryExtraKm').value||0));
+  settings.msgReceived=document.getElementById('msgReceived').value.trim()||'Olá, {nome}! Recebemos seu pedido e ele já está sendo preparado. 💜';
+  settings.msgReady=document.getElementById('msgReady').value.trim()||'Olá, {nome}! Seu pedido está pronto e estamos finalizando tudo para você. 💜';
+  settings.msgAccepted=document.getElementById('msgAccepted').value.trim()||'Olá, {nome}! Seu pedido foi aceito e já entrou na preparação. 💜';
+  settings.msgRejected=document.getElementById('msgRejected').value.trim()||'Olá, {nome}. Não conseguimos aceitar seu pedido neste momento. Entre em contato conosco pelo WhatsApp.';
+  settings.msgPreparing=document.getElementById('msgPreparing').value.trim()||'Olá, {nome}! Seu pedido está em preparação. 💜';
+  settings.msgFinished=document.getElementById('msgFinished').value.trim()||'Olá, {nome}! Seu pedido foi finalizado e está pronto. 💜';
+  document.getElementById('shopTitle').textContent=settings.shopName;
+  document.getElementById('shopTagline').textContent=settings.shopPhrase;
+  document.title=settings.shopName+' | Pedidos';
+  mpSaveLocal();
+  await mpSaveRemote();
+  applyHeaderPhoto();
+  togglePayment();
+  if(status)status.textContent='Configurações sincronizadas com sucesso.';
+  alert('Configurações salvas e sincronizadas.');
+ }catch(error){
+  console.error('Erro ao salvar configurações:',error);
+  if(status)status.textContent='Falha ao salvar: '+(error?.message||String(error));
+  alert('Não foi possível sincronizar as configurações com o Supabase.\n\nDetalhe: '+(error?.message||String(error)));
+ }finally{
+  if(button){button.disabled=false;button.textContent='Salvar configurações';}
+ }
+}
+const pdvPickerConfig={sizes:{title:'Escolha o tamanho',id:'pdvSize',label:'pdvSizeLabel',multi:false},flavors:{title:'Escolha até 2 sabores',id:'pdvFlavors',label:'pdvFlavorsLabel',multi:true},toppings:{title:'Escolha os acompanhamentos',id:'pdvToppings',label:'pdvToppingsLabel',multi:true},fruits:{title:'Escolha as frutas',id:'pdvFruits',label:'pdvFruitsLabel',multi:true},sauces:{title:'Escolha as caldas',id:'pdvSauces',label:'pdvSaucesLabel',multi:true}};
+let activePdvPicker='';
+function fillPdvSelect(id,items){
+ const el=document.getElementById(id);if(!el)return;
+ const old=[...el.selectedOptions].map(o=>o.value);
+ el.innerHTML=items.length?items.map((v,i)=>`<option value="${escapeHtml(String(v))}">${escapeHtml(String(v))}</option>`).join(''):`<option value="">Nenhuma opção cadastrada</option>`;
+ [...el.options].forEach(o=>{o.selected=old.includes(o.value)});
+}
+function renderPdvOptions(){
+ ['sizes','flavors','toppings','fruits','sauces'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=defaults[k].map(x=>typeof x==='object'?({...x}):x)});
+ const sel=document.getElementById('pdvSize');if(!sel)return;
+ const old=sel.value;
+ sel.innerHTML='<option value="">Selecione o tamanho</option>'+data.sizes.map((x,i)=>`<option value="${i}">${escapeHtml(x.id)} — ${money(x.price)}</option>`).join('');
+ sel.value=(old!==''&&data.sizes[Number(old)])?old:(data.sizes.length?'0':'');
+ fillPdvSelect('pdvFlavors',data.flavors);fillPdvSelect('pdvToppings',data.toppings);fillPdvSelect('pdvFruits',data.fruits);fillPdvSelect('pdvSauces',data.sauces);
+ const p=document.getElementById('pdvPrice');if(p&&!p.dataset.edited){p.value=data.sizes[Number(sel.value)]?.price??0;}
+ updatePdvPickerLabels();updatePdvTotal();
+}
+function updatePdvPickerLabels(){
+ const size=document.getElementById('pdvSize'),item=data.sizes[Number(size?.value)];
+ const sl=document.getElementById('pdvSizeLabel');if(sl)sl.textContent=item?`${item.id} — ${money(item.price)}`:'Escolher tamanho';
+ for(const [key,cfg] of Object.entries(pdvPickerConfig)){
+  if(key==='sizes')continue;const values=selectedValues(cfg.id);const el=document.getElementById(cfg.label);
+  if(el)el.textContent=values.length?values.join(', '):({flavors:'Escolher sabores',toppings:'Escolher acompanhamentos',fruits:'Escolher frutas',sauces:'Escolher caldas'}[key]);
+ }
+}
+function openPdvPicker(kind){
+ const cfg=pdvPickerConfig[kind];if(!cfg)return;activePdvPicker=kind;
+ document.getElementById('pdvPickerTitle').textContent=cfg.title;
+ const source=kind==='sizes'?data.sizes:kind==='flavors'?data.flavors:kind==='toppings'?data.toppings:kind==='fruits'?data.fruits:data.sauces;
+ const select=document.getElementById(cfg.id),chosen=[...select.selectedOptions].map(o=>o.value);
+ const box=document.getElementById('pdvPickerOptions');
+ box.innerHTML=source.length?source.map((v,i)=>{const value=kind==='sizes'?String(i):String(v);const title=kind==='sizes'?v.id:String(v);const sub=kind==='sizes'?money(v.price):'';return `<button type="button" class="pdv-picker-option ${chosen.includes(value)?'active':''}" data-value="${escapeHtml(value)}" onclick="togglePdvPickerOption(this)">${escapeHtml(title)}${sub?`<small>${sub}</small>`:''}</button>`}).join(''):'<p class="muted">Nenhuma opção cadastrada no momento.</p>';
+ document.getElementById('pdvPickerDone').classList.toggle('hidden',!cfg.multi);
+ document.getElementById('pdvPickerModal').classList.remove('hidden');
+}
+function togglePdvPickerOption(btn){
+ const cfg=pdvPickerConfig[activePdvPicker],sel=document.getElementById(cfg.id),value=btn.dataset.value;
+ if(!cfg.multi){sel.value=value;[...document.querySelectorAll('.pdv-picker-option')].forEach(x=>x.classList.toggle('active',x===btn));if(activePdvPicker==='sizes'){const item=data.sizes[Number(value)],price=document.getElementById('pdvPrice');if(item&&price){price.value=item.price;price.dataset.edited='';}updatePdvTotal();updatePdvPickerLabels();closePdvPicker();}return;}
+ const opt=[...sel.options].find(o=>o.value===value);if(!opt)return;
+ if(activePdvPicker==='flavors'&&!opt.selected&&selectedValues(cfg.id).length>=2)return alert('Escolha no máximo 2 sabores.');
+ opt.selected=!opt.selected;btn.classList.toggle('active',opt.selected);updatePdvPickerLabels();
+}
+function closePdvPicker(){document.getElementById('pdvPickerModal').classList.add('hidden');updatePdvPickerLabels();activePdvPicker='';}
+function selectedValues(id){const el=document.getElementById(id);return el?[...el.selectedOptions].map(o=>o.value).filter(Boolean):[];}
+function cashOpeningKey(){return 'mpCashOpening:'+new Date().toLocaleDateString('en-CA');}
+function loadCashOpening(){const val=localStorage.getItem(cashOpeningKey());const input=document.getElementById('cashOpening');const out=document.getElementById('cashOpeningValue');const status=document.getElementById('cashOpeningStatus');if(input)input.value=val??'0';if(out)out.textContent=money(Number(val||0));if(status)status.textContent=val===null?'Abertura ainda não informada hoje.':'Abertura salva hoje. Você pode editar o valor acima.';}
+function saveCashOpening(){const input=document.getElementById('cashOpening');const n=Number(input?.value);if(!Number.isFinite(n)||n<0)return alert('Informe um valor válido para a abertura do caixa.');localStorage.setItem(cashOpeningKey(),String(n));loadCashOpening();alert('Abertura de caixa salva.');}
+function updatePdvTotal(){const q=Math.max(1,Number(document.getElementById('pdvQty')?.value||1));const p=Math.max(0,Number(document.getElementById('pdvPrice')?.value||0));const out=document.getElementById('pdvTotal');if(out)out.textContent=money(q*p);}
+function refreshCash(){
+ const today=new Date().toLocaleDateString('pt-BR');
+ const list=orders.filter(o=>String(o.date||'').split(',')[0]===today);
+ const pdv=list.filter(o=>o.channel==='PDV');const online=list.filter(o=>o.channel!=='PDV');const sum=a=>a.reduce((n,o)=>n+Number(o.total||0),0);
+ const put=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
+ put('pdvToday',money(sum(pdv)));put('onlineToday',money(sum(online)));put('allToday',money(sum(list)));put('salesCount',String(list.length));loadCashOpening();
+}
+function togglePdvSaleForm(){const modal=document.getElementById('pdvSaleBackdrop');if(!modal)return;const opening=modal.classList.contains('hidden');modal.classList.toggle('hidden');if(opening)renderPdvOptions();}
+function showPdvSales(){show('pdvSalesPage');}
+function showOnlineOrders(){activeOrderTab='arrived';show('ordersPage');setOrderTab('arrived');}
+function renderPdvSales(){const box=document.getElementById('pdvSalesList');if(!box)return;const sales=orders.filter(o=>o.channel==='PDV').slice().sort((a,b)=>new Date(b.date)-new Date(a.date));if(!sales.length){box.innerHTML='<p class="muted">Ainda não há vendas registradas no PDV.</p>';return;}const groups={};sales.forEach(o=>{const day=String(o.date||'Sem data').split(',')[0];(groups[day]||(groups[day]=[])).push(o);});box.innerHTML=Object.entries(groups).map(([day,items])=>`<div class="orders-date">${escapeHtml(day)} • ${items.length} venda(s) • ${money(items.reduce((n,o)=>n+Number(o.total||0),0))}</div>${items.map(o=>`<details><summary>${escapeHtml(o.name||'Cliente balcão')} • ${money(o.total||0)}</summary><div class="muted">${escapeHtml(o.date||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div></details>`).join('')}`).join('');}
+async function registerPdvSale(){
+ if(!mpAdminSession)return alert('Entre no ADM para registrar vendas.');
+ const idx=Number(document.getElementById('pdvSize').value);const product=data.sizes[idx];
+ if(!product)return alert('Selecione um tamanho do produto.');
+ const flavors=selectedValues('pdvFlavors');if(flavors.length>2)return alert('Escolha no máximo 2 sabores.');
+ const toppings=selectedValues('pdvToppings'),fruits=selectedValues('pdvFruits'),sauces=selectedValues('pdvSauces');
+ const qty=Math.max(1,Math.floor(Number(document.getElementById('pdvQty').value||1)));
+ const price=Math.max(0,Number(document.getElementById('pdvPrice').value||0));const total=qty*price;
+ const customer=document.getElementById('pdvCustomer').value.trim()||'Cliente balcão';
+ const payment=document.getElementById('pdvPayment').value;const note=document.getElementById('pdvNote').value.trim();
+ const details={channel:'PDV',summary:`VENDA NO BALCÃO\nCliente: ${customer}\nItem: ${qty}x ${product.id}\nSabores: ${flavors.join(' + ')||'Não informado'}\nAcompanhamentos: ${toppings.join(', ')||'—'}\nFrutas: ${fruits.join(', ')||'—'}\nCaldas: ${sauces.join(', ')||'—'}\nPagamento: ${payment}\nObservação: ${note||'—'}`,phone:'',payment,items:[{size:product.id,qty,unit:price,flavors,toppings,fruits,sauces}],note};
+ const {data:row,error}=await mpDb.from('orders').insert({customer_name:customer,total,status:'Concluído',details}).select('id,created_at,customer_name,total,status,details').single();
+ if(error){console.error(error);return alert('Não foi possível registrar a venda no Supabase: '+(error.message||'erro desconhecido'));}
+ orders.unshift({id:row.id,date:new Date(row.created_at).toLocaleString('pt-BR'),name:row.customer_name,total:Number(row.total),status:row.status,phone:'',summary:details.summary,channel:'PDV'});
+ localStorage.setItem('mpOrders',JSON.stringify(orders));
+ ['pdvCustomer','pdvNote'].forEach(id=>document.getElementById(id).value='');['pdvFlavors','pdvToppings','pdvFruits','pdvSauces'].forEach(id=>{const el=document.getElementById(id);[...el.options].forEach(o=>o.selected=false)});
+ document.getElementById('pdvQty').value='1';document.getElementById('pdvPrice').dataset.edited='';document.getElementById('pdvPrice').value=product.price;updatePdvTotal();refreshCash();renderPdvSales();document.getElementById('pdvSaleBackdrop')?.classList.add('hidden');alert('Venda registrada no caixa!');
+}
+document.addEventListener('input',e=>{if(e.target?.id==='pdvQty'||e.target?.id==='pdvPrice'){if(e.target.id==='pdvPrice')e.target.dataset.edited='1';updatePdvTotal();}});
+document.getElementById('pdvSize')?.addEventListener('change',e=>{const item=data.sizes[Number(e.target.value)];const p=document.getElementById('pdvPrice');if(item&&p){p.value=item.price;p.dataset.edited='';}updatePdvPickerLabels();updatePdvTotal();});
+
+function saveMenu(){['flavors','toppings','fruits','sauces'].forEach(k=>{let raw=document.getElementById('edit'+k[0].toUpperCase()+k.slice(1)).value;data[k]=raw.split(',').map(x=>x.trim()).filter(Boolean)});persist();renderAll();alert('Cardápio atualizado.')}
+function saveSizes(){const updated=data.sizes.map((s,i)=>({id:document.getElementById('n'+i).value.trim(),price:Math.max(0,+document.getElementById('p'+i).value||0),toppings:Math.max(0,+document.getElementById('t'+i).value||0),fruits:Math.max(0,+document.getElementById('f'+i).value||0),sauces:Math.max(0,+document.getElementById('s'+i).value||0)}));if(updated.some(s=>!s.id))return alert('Dê um nome para todos os tamanhos.');if(new Set(updated.map(s=>s.id.toLowerCase())).size!==updated.length)return alert('Os nomes dos tamanhos precisam ser diferentes.');data.sizes=updated;persist();size=data.sizes.find(s=>s.id===size.id)||data.sizes[0];renderAll();renderSizeAdmin();alert('Tamanhos e preços atualizados.')}
+function saveExtras(){settings.extra=+document.getElementById('extraPrice').value;settings.pacoca=+document.getElementById('pacocaPrice').value;settings.sauce=+document.getElementById('saucePrice').value;persist();alert('Valores extras salvos.')}
+document.getElementById('shopTitle').textContent=settings.shopName;document.getElementById('shopTagline').textContent=settings.shopPhrase;document.title=settings.shopName+' | Pedidos';applyHeaderPhoto();renderAll();toggleAddress();togglePayment();updateSendButton();
+
+// ===== SINCRONIZAÇÃO CENTRAL MP ESQUINA DO AÇAÍ =====
+const MP_SUPABASE_URL='https://lgsixztftreaxhydtnas.supabase.co';
+const MP_SUPABASE_KEY='sb_publishable_9oIbAxOosiGIbaPtZl8lLw_k2fgTCrX';
+const mpDb=window.supabase.createClient(MP_SUPABASE_URL,MP_SUPABASE_KEY);
+let mpAdminSession=null;
+let mpRemoteReady=false;
+let mpSyncTimer=null;
+function mpPublicBundle(){
+  const safeSettings={...settings};
+  delete safeSettings.pass;
+  return {data,settings:safeSettings};
+}
+function mpSaveLocal(){
+  localStorage.setItem('mpData',JSON.stringify(data));
+  const safeSettings={...settings};
+  delete safeSettings.pass;
+  localStorage.setItem('mpSettings',JSON.stringify(safeSettings));
+  localStorage.setItem('mpOrders',JSON.stringify(orders));
+}
+async function mpSaveRemote(){
+  if(!mpAdminSession) throw new Error('Sessão administrativa não encontrada. Saia do ADM e entre novamente.');
+  if(!mpRemoteReady) throw new Error('As configurações remotas ainda estão carregando. Aguarde alguns segundos e tente novamente.');
+  const payload={data:mpPublicBundle(),updated_at:new Date().toISOString()};
+  const {data:updated,error}=await mpDb.from('store_settings').update(payload).eq('id',1).select('id').maybeSingle();
+  if(error){
+    console.error('Falha ao sincronizar configurações:',error);
+    throw new Error([error.code,error.message,error.details,error.hint].filter(Boolean).join(' | ') || 'Erro desconhecido do Supabase.');
+  }
+  if(!updated) throw new Error('Nenhuma configuração foi atualizada na tabela store_settings (id=1). Verifique se esse registro existe e se a política de atualização do Supabase permite ao usuário administrativo alterá-lo.');
+  return true;
+}
+function persist(){
+  mpSaveLocal();
+  if(mpAdminSession && mpRemoteReady){
+    clearTimeout(mpSyncTimer);
+    mpSyncTimer=setTimeout(()=>mpSaveRemote(),350);
+  }
+}
+async function mpLoadRemoteSettings(){
+  const {data:row,error}=await mpDb.from('store_settings').select('data').eq('id',1).maybeSingle();
+  if(error){console.error('Erro ao carregar configurações:',error);return;}
+  const remote=row?.data;
+  const hasRemote=remote && (remote.data || remote.settings) && Object.keys(remote).length>0;
+  if(hasRemote){
+    if(remote.data) data=remote.data;
+    if(remote.settings) settings={...settings,...remote.settings};
+    delete settings.pass;
+    mpSaveLocal();
+  }else if(mpAdminSession){
+    // Primeiro acesso: somente o administrador autenticado pode gravar a configuração inicial.
+    const {data:seededRow,error:seedError}=await mpDb.from('store_settings').update({data:mpPublicBundle(),updated_at:new Date().toISOString()}).eq('id',1).select('id').maybeSingle();
+    if(seedError) {
+      console.error('Não foi possível iniciar as configurações remotas:',seedError);
+      throw new Error('O Supabase recusou a gravação inicial das configurações: '+[seedError.code,seedError.message,seedError.details,seedError.hint].filter(Boolean).join(' | '));
+    }
+    if(!seededRow) throw new Error('O registro store_settings com id=1 não foi atualizado. Verifique se a política de UPDATE permite ao administrador gravar esse registro.');
+    console.log('Configurações iniciais gravadas no Supabase.');
+  }
+  if(!Array.isArray(data.sizes)||!data.sizes.length)data=JSON.parse(localStorage.getItem('mpData')||'null')||defaults;
+  size=data.sizes[0];
+  document.getElementById('shopTitle').textContent=settings.shopName||'MP Esquina do Açaí';
+  document.getElementById('shopTagline').textContent=settings.shopPhrase||'';
+  document.title=(settings.shopName||'MP Esquina do Açaí')+' | Pedidos';
+  applyHeaderPhoto(); renderAll(); togglePayment();
+  mpRemoteReady=true;
+}
+async function mpLoadOrders(){
+  if(!mpAdminSession)return;
+  const {data:rows,error}=await mpDb.from('orders').select('id,created_at,customer_name,total,status,details').order('created_at',{ascending:false}).limit(300);
+  if(error){console.error(error);alert('Não foi possível carregar os pedidos. Verifique as permissões da tabela orders.');return;}
+  orders=(rows||[]).map(o=>({id:o.id,date:new Date(o.created_at).toLocaleString('pt-BR'),name:o.customer_name,total:Number(o.total||0),status:o.status||'Recebido',phone:o.details?.phone||'',summary:o.details?.summary||JSON.stringify(o.details||{},null,2),channel:o.details?.channel||'ONLINE'}));
+  localStorage.setItem('mpOrders',JSON.stringify(orders));
+  mpRenderOrdersLocal();
+}
+let activeOrderTab='arrived';
+function setOrderTab(tab){activeOrderTab=tab;['arrived','preparing','finished'].forEach(k=>{const b=document.getElementById('tab'+k[0].toUpperCase()+k.slice(1));if(b)b.classList.toggle('active',k===tab);});mpRenderOrdersLocal();}
+function orderBucket(o){const st=String(o.status||'Recebido').toLowerCase();if(['rejeitado','cancelado'].includes(st))return 'finished';if(['pronto','finalizado','concluído','concluido'].includes(st))return 'finished';if(['em preparo','em preparação','em preparacao','preparando'].includes(st))return 'preparing';return 'arrived';}
+function mpRenderOrdersLocal(){
+ const pending=orders.filter(o=>orderBucket(o)==='arrived').length;const count=document.getElementById('arrivedCount');if(count)count.textContent=pending?`(${pending})`:'';
+ const tabBtn=document.getElementById('tabArrived');if(tabBtn)tabBtn.classList.remove('orders-alert');
+ const bottom=document.getElementById('bottomOrdersBtn');if(bottom){bottom.textContent=pending?`📋 Pedidos (${pending})`:'📋 Pedidos';bottom.classList.toggle('orders-alert',pending>0);}
+ const list=document.getElementById('ordersList');if(!list)return;
+ const filtered=orders.filter(o=>orderBucket(o)===activeOrderTab);
+ if(!filtered.length){list.innerHTML=activeOrderTab==='arrived'?'Nenhum pedido aguardando aceitação.':activeOrderTab==='preparing'?'Nenhum pedido em preparação.':'Nenhum pedido finalizado.';return;}
+ list.innerHTML=filtered.map(o=>{const id=String(o.id).replace(/'/g,'');let actions='';if(activeOrderTab==='arrived')actions=`<button type="button" class="green smallbtn" onclick="mpOrderAction('${id}','accept')">Aceitar</button><button type="button" class="danger smallbtn" onclick="mpOrderAction('${id}','reject')">Rejeitar</button>`;else if(activeOrderTab==='preparing')actions=`<button type="button" class="green smallbtn" onclick="mpOrderAction('${id}','finish')">Finalizar pedido</button>`;return `<details class="order-card${activeOrderTab==='arrived'?' order-card-pending':''}"><summary>${escapeHtml(o.name||'Cliente')} • ${money(o.total||0)} <span class="pill">${escapeHtml(o.status||'Recebido')}</span></summary><div class="muted">${escapeHtml(o.date||'')}</div><div class="order-details">${escapeHtml(o.summary||'Detalhes não disponíveis.')}</div><div class="cart-edit-actions">${actions}<button type="button" class="danger smallbtn" onclick="mpDeleteOrder('${id}')">Excluir pedido</button><button type="button" class="smallbtn mp-print-btn" onclick="mpPrintOrder('${id}')">🖨️ Imprimir</button></div></details>`}).join('');
+}
+let mpSoundEnabled=false;
+function mpBeepOrderAlert(){try{const c=mpAlertAudio;if(!c||c.state!=='running')return;const pattern=[0,0.22,0.44,0.92,1.14,1.36];pattern.forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=i%2?'square':'sawtooth';o.frequency.setValueAtTime(i%2?1320:880,c.currentTime+t);o.frequency.exponentialRampToValueAtTime(i%2?1760:660,c.currentTime+t+0.16);g.gain.setValueAtTime(0.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(0.72,c.currentTime+t+0.018);g.gain.setValueAtTime(0.62,c.currentTime+t+0.12);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t+0.21);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.22);});}catch(e){console.warn('Áudio indisponível:',e)}}
+function mpEnableOrderSound(){mpUnlockOrderAudio();if(!mpAlertAudio)return;mpAlertAudio.resume().then(()=>{mpSoundEnabled=true;localStorage.setItem('mpOrderSoundEnabled','1');mpBeepOrderAlert();const b=document.getElementById('mpSoundButton');if(b)b.textContent='🔔 Som ativo • testar';}).catch(e=>{console.warn(e);alert('Não foi possível ativar o som. Confira o volume de mídia e tente novamente.');});}
+function mpPlayNewOrderAlert(){if(!mpSoundEnabled||!mpAlertAudio)return;if(mpAlertAudio.state==='suspended'){mpAlertAudio.resume().then(()=>mpBeepOrderAlert()).catch(()=>{});return;}mpBeepOrderAlert();}
+let mpOrderChannel=null;let mpAlertAudio=null;
+function mpUnlockOrderAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!mpAlertAudio)mpAlertAudio=new C;if(mpAlertAudio.state==='suspended')mpAlertAudio.resume().catch(()=>{});mpSoundEnabled=true;localStorage.setItem('mpOrderSoundEnabled','1');const b=document.getElementById('mpSoundButton');if(b)b.textContent='🔔 Som ativo • testar';}catch(e){console.warn('Não foi possível preparar o áudio:',e)}}
+function mpStartOrderRealtime(){if(!mpAdminSession||mpOrderChannel)return;mpOrderChannel=mpDb.channel('mp-orders-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},async payload=>{mpPlayNewOrderAlert();await mpLoadOrders();}).subscribe();}
+
+async function mpTestAstosText(){
+ const bridge='http://192.168.15.6:8080';
+ try{
+  // Imprime os acentos como imagem, sem depender da tabela GB2312/CP850/CP860.
+  const canvas=document.createElement('canvas');
+  canvas.width=384; canvas.height=112;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)throw new Error('Não foi possível preparar a imagem de teste.');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,384,112);
+  ctx.fillStyle='#000'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='bold 23px Arial, sans-serif';
+  ctx.fillText('TESTE DE ACENTOS',192,29);
+  ctx.font='bold 23px Arial, sans-serif';
+  ctx.fillText('AÇAÍ PÃO MAÇÃ',192,65);
+  ctx.fillText('CORAÇÃO CLIENTE',192,94);
+  const pixels=ctx.getImageData(0,0,384,112).data;
+  const bytes=[27,64,29,118,48,0,48,0,14,0]; // GS v 0, imagem raster 384 x 112
+  for(let y=0;y<112;y++){
+   for(let xb=0;xb<48;xb++){
+    let value=0;
+    for(let bit=0;bit<8;bit++){
+     const x=xb*8+bit, i=(y*384+x)*4;
+     const dark=pixels[i]<160;
+     if(dark)value|=(0x80>>bit);
+    }
+    bytes.push(value);
+   }
+  }
+  bytes.push(10,10,10);
+  let binary='';
+  for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+  const response=await fetch(bridge+'/print',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({base64:btoa(binary)})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success===false){
+   const detail=result.message||result.error||('Resposta HTTP '+response.status);
+   if(response.status===403)throw new Error('O Astos bloqueou a página. Em Páginas autorizadas, adicione https://mayconalp-tech.github.io');
+   throw new Error('O Astos não aceitou o teste: '+detail);
+  }
+  alert('Teste enviado como imagem. Confira se AÇAÍ, PÃO, MAÇÃ e CORAÇÃO saíram corretamente.');
+ }catch(error){
+  console.error('Teste de acentuação por imagem:',error);
+  const message=String(error?.message||error);
+  if(message.includes('Failed to fetch')||message.includes('NetworkError')||message.includes('Load failed')){
+   alert('Não consegui comunicar com o Astos Print. Confirme se ele está aberto e se o servidor está ativo em '+bridge+'.');
+  }else alert(message);
+ }
+}
+
+
+function mpPrintOrder(orderId){
+  const order=orders.find(o=>String(o.id)===String(orderId));
+  if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
+  const texto=[
+    'MP ESQUINA DO AÇAÍ',
+    'PEDIDO PARA PREPARAÇÃO',
+    '--------------------------------',
+    'Cliente: '+String(order.name||'Cliente'),
+    'Data: '+String(order.date||''),
+    'Status: '+String(order.status||'Recebido'),
+    '--------------------------------',
+    '',
+    String(order.summary||'Detalhes não disponíveis.').replace(/\*/g,''),
+    '',
+    '--------------------------------',
+    'TOTAL: '+money(order.total||0),
+    '', '', ''
+  ].join('\n');
+
+  // Abre o MP Impressão Novo somente quando o usuário toca em Imprimir.
+  const link=document.createElement('a');
+  link.href='mpimpressao://print?text='+encodeURIComponent(texto);
+  link.style.display='none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+async function mpOrderAction(orderId,stage){
+ const order=orders.find(o=>String(o.id)===String(orderId));if(!order)return alert('Não encontrei este pedido. Atualize a lista.');
+ let nextStatus,template;
+ if(stage==='accept'){nextStatus='Em preparação';template=settings.msgAccepted;}
+ else if(stage==='reject'){if(!confirm('Confirma rejeitar este pedido?'))return;nextStatus='Rejeitado';template=settings.msgRejected;}
+ else if(stage==='finish'){if(!confirm('Confirma que este pedido foi finalizado?'))return;nextStatus='Finalizado';template=settings.msgFinished;}
+ else return;
+ let phone=String(order.phone||'').replace(/\D/g,'');if(phone.length===10||phone.length===11)phone='55'+phone;
+ const {error}=await mpDb.from('orders').update({status:nextStatus}).eq('id',orderId);
+ if(error){console.error(error);return alert('Não foi possível atualizar o pedido. Confira a permissão de UPDATE no Supabase.');}
+ order.status=nextStatus;localStorage.setItem('mpOrders',JSON.stringify(orders));mpRenderOrdersLocal();
+ if(phone){const msg=(template||'Olá, {nome}! O status do seu pedido foi atualizado: '+nextStatus+'.').replaceAll('{nome}',order.name||'cliente');window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');}
+ else alert('Status atualizado. Este pedido não tem telefone para enviar a mensagem pelo WhatsApp.');
+}
+async function changeAdminPassword(){if(!mpAdminSession)return alert('Entre no ADM novamente para alterar a senha.');const a=document.getElementById('newAdminPassword').value,b=document.getElementById('confirmAdminPassword').value;if(a.length<6)return alert('A nova senha precisa ter pelo menos 6 caracteres.');if(a!==b)return alert('As senhas não coincidem.');const {error}=await mpDb.auth.updateUser({password:a});if(error){console.error(error);return alert('Não foi possível alterar a senha: '+error.message);}document.getElementById('newAdminPassword').value='';document.getElementById('confirmAdminPassword').value='';alert('Senha administrativa alterada com sucesso.');}
+async function login(){
+  mpUnlockOrderAudio();
+  const email='maycon.alp@gmail.com';
+  const password=document.getElementById('adminPass').value;
+  if(!password)return alert('Digite a senha administrativa.');
+  const btn=document.querySelector('#adminLogin button.primary');
+  if(btn){btn.disabled=true;btn.textContent='Entrando...';}
+  const {data:authData,error}=await mpDb.auth.signInWithPassword({email,password});
+  if(btn){btn.disabled=false;btn.textContent='Entrar';}
+  if(error){return alert('Senha incorreta ou acesso indisponível. Confira a senha administrativa.');}
+  mpAdminSession=authData.session;
+  mpUnlockOrderAudio();
+  document.getElementById('adminPass').value='';
+  try {
+    await mpLoadRemoteSettings();
+  } catch(syncError) {
+    console.error('Falha ao sincronizar configurações ao entrar no ADM:',syncError);
+    alert('O ADM entrou, mas não foi possível sincronizar as configurações com o Supabase.\n\nDetalhe: '+(syncError?.message||String(syncError)));
+    return;
+  }
+  show('pdv');
+  loadAdmin();
+  await mpLoadOrders();
+  mpStartOrderRealtime();
+}
+async function logout(){
+  mpAdminSession=null;
+  await mpDb.auth.signOut();
+  document.getElementById('adminPass').value='';
+  show('homeChoice');
+}
+async function sendOrder(){
+  if(!cart.length)return alert('Adicione pelo menos um item.');
+  const name=document.getElementById('customer').value.trim();if(!name)return alert('Informe seu nome.');
+  const phone=document.getElementById('phone').value.trim();
+  const fulfill=document.getElementById('fulfillment').value,addr=document.getElementById('address').value.trim();
+  if(fulfill==='Entrega'&&!addr)return alert('Informe o endereço para entrega.');
+  if(fulfill==='Entrega'&&(deliveryAddressCalculated!==addr||deliveryDistanceKm===null))return alert('Calcule novamente a taxa de entrega para este endereço antes de enviar o pedido.');
+  const pay=document.getElementById('payment').value;let splitPix=0,splitCash=0;
+  if((pay==='Pix'||pay==='Pix e Dinheiro')&&!settings.pix)return alert('A loja ainda não cadastrou a chave Pix. Entre em contato pelo WhatsApp.');
+  if((pay==='Pix'||pay==='Pix e Dinheiro')&&!document.getElementById('pixPaidConfirm').checked)return alert('Faça o pagamento via Pix e marque a confirmação antes de enviar o pedido.');
+  if(pay==='Pix e Dinheiro'){splitPix=Math.round(Number(document.getElementById('splitPixAmount').value||0)*100)/100;splitCash=Math.round(Number(document.getElementById('splitCashAmount').value||0)*100)/100;if(splitPix<=0||splitCash<=0||Math.round((splitPix+splitCash)*100)!==Math.round(orderTotal()*100))return alert('Os valores de Pix e dinheiro precisam ser maiores que zero e somar exatamente o total do pedido.');}
+  const twoColumnList=(items)=>{const clean=(items||[]).filter(Boolean);if(!clean.length)return '—';const rows=[];for(let i=0;i<clean.length;i+=2)rows.push(clean.slice(i,i+2).join(', '));return rows.join(',\n')};
+  let msg=`🍇 ---MP ESQUINA DO AÇAÍ---\n\nCliente: ${name}\nContato: ${phone||'—'}\nRecebimento: ${fulfill}\n${fulfill==='Entrega'?addr:'Retirada no balcão'}\n\nITENS:\n\n`;
+  const observations=[];
+  cart.forEach((x,i)=>{
+    msg+=`${i+1}. ${x.qty}x ${x.size} VALOR ------ (${money(x.unit)} cada)\n`;
+    const flavors=(x.flavors||[x.flavor]).filter(Boolean);if(flavors.length)msg+=`Sabores: ${flavors.join(', ')}\n`;
+    msg+=`\nAcompanhamentos:\n${twoColumnList(x.selected?.toppings)}\n\nFrutas:\n${(x.selected?.fruits||[]).join(', ')||'—'}\n\nCaldas: ${(x.selected?.sauces||[]).join(', ')||'—'}\nAdicionais: ${(x.selected?.addons||[]).map(addonLabel).join(', ')||'—'}\n\n`;
+    if(x.note)observations.push(`Item ${i+1}: ${x.note}`);
+  });
+  if(fulfill==='Entrega')msg+=`Valor da entrega ${money(deliveryFee)}\n`;
+  msg+=`TOTAL: ${money(orderTotal())}\nPagamento: ${pay==='Pix e Dinheiro'?`Pix: ${money(splitPix)} + Dinheiro: ${money(splitCash)}`:pay}`;
+  if((pay==='Dinheiro'||pay==='Pix e Dinheiro'))msg+=` — ${document.getElementById('change').value||'sem troco informado'}`;
+  if(pay==='Pix'||pay==='Pix e Dinheiro')msg+=`\nChave Pix da loja: ${settings.pix}`;
+  if((pay==='Pix'||pay==='Pix e Dinheiro')&&settings.ton)msg+=`\nLink Ton (opcional): ${settings.ton}`;
+  const generalNote=document.getElementById('orderNote').value.trim();if(generalNote)observations.push(generalNote);
+  msg+=`\nObservações: ${observations.length?observations.join(' | '):'—'}`;
+  const waUrl='https://wa.me/'+settings.wa+'?text='+encodeURIComponent(msg);const waWindow=window.open('about:blank','_blank');
+  const orderPayload={customer_name:name,total:orderTotal(),status:'Recebido',details:{summary:msg,phone,fulfillment:fulfill,address:addr,delivery_distance_km:fulfill==='Entrega'?deliveryDistanceKm:null,delivery_fee:fulfill==='Entrega'?deliveryFee:0,payment:pay,payment_breakdown:pay==='Pix e Dinheiro'?{pix:splitPix,cash:splitCash}:null,items:cart,order_note:document.getElementById('orderNote').value}};
+  try{const {error}=await mpDb.from('orders').insert(orderPayload);if(error){if(waWindow)waWindow.close();console.error('Erro Supabase ao registrar pedido:',error);const extra=[error.code,error.message,error.details,error.hint].filter(Boolean).join('\n');return alert('O Supabase recusou o pedido. Envie esta mensagem para conferirmos:\n'+(extra||'Erro sem detalhes retornados.'));}}
+  catch(error){if(waWindow)waWindow.close();console.error('Falha de conexão ao registrar pedido:',error);return alert('Não foi possível falar com o Supabase. Confira a conexão e tente novamente.\nDetalhe: '+(error?.message||String(error)));}
+  if(waWindow)waWindow.location=waUrl;else alert('Pedido registrado! Abra o WhatsApp para enviar a mensagem à loja.');
+  cart=[];deliveryDistanceKm=null;deliveryFee=0;deliveryAddressCalculated='';document.getElementById('deliveryStatus').textContent='Informe o endereço completo e calcule a taxa de entrega.';editingCartIndex=-1;document.querySelector('#menu .row button.primary').textContent='Adicionar ao carrinho';document.getElementById('count').textContent='0';document.getElementById('pixPaidConfirm').checked=false;document.getElementById('splitPixAmount').value='';document.getElementById('splitCashAmount').value='';show('menu');
+}
+async function saveSettings(){
   const button=document.getElementById('saveStoreSettingsButton');
   const status=document.getElementById('saveStoreSettingsStatus');
   if(button){button.disabled=true;button.textContent='Salvando...';}
@@ -224,7 +603,6 @@ async function saveSettings(){
     if(button){button.disabled=false;button.textContent='Salvar configurações';}
   }
 }
-window.saveSettings=saveSettings;
 async function saveMenu(){
   ['flavors','toppings','fruits','sauces'].forEach(k=>{let raw=document.getElementById('edit'+k[0].toUpperCase()+k.slice(1)).value;data[k]=raw.split(',').map(x=>x.trim()).filter(Boolean)});
   persist();await mpSaveRemote();renderAll();alert('Cardápio atualizado e sincronizado.');
