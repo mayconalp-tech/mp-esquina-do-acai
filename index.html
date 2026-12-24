@@ -542,6 +542,7 @@ async function sendOrder(){
   cart=[];deliveryDistanceKm=null;deliveryFee=0;deliveryAddressCalculated='';document.getElementById('deliveryStatus').textContent='Informe o endereço completo e calcule a taxa de entrega.';editingCartIndex=-1;document.querySelector('#menu .row button.primary').textContent='Adicionar ao carrinho';document.getElementById('count').textContent='0';document.getElementById('pixPaidConfirm').checked=false;document.getElementById('splitPixAmount').value='';document.getElementById('splitCashAmount').value='';show('menu');
 }
 async function saveSettings(){
+  settings.storeOpen=document.getElementById('storeOpen').value==='true';
   settings.shopName=document.getElementById('shopName').value.trim()||'MP Esquina do Açaí';
   settings.shopPhrase=document.getElementById('shopPhrase').value.trim();
   document.getElementById('shopTitle').textContent=settings.shopName;document.getElementById('shopTagline').textContent=settings.shopPhrase;document.title=settings.shopName+' | Pedidos';
