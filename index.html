@@ -556,7 +556,7 @@ async function sendOrder(){
   if((pay==='Pix'||pay==='Pix e Dinheiro')&&!document.getElementById('pixPaidConfirm').checked)return alert('Faça o pagamento via Pix e marque a confirmação antes de enviar o pedido.');
   if(pay==='Pix e Dinheiro'){splitPix=Math.round(Number(document.getElementById('splitPixAmount').value||0)*100)/100;splitCash=Math.round(Number(document.getElementById('splitCashAmount').value||0)*100)/100;if(splitPix<=0||splitCash<=0||Math.round((splitPix+splitCash)*100)!==Math.round(orderTotal()*100))return alert('Os valores de Pix e dinheiro precisam ser maiores que zero e somar exatamente o total do pedido.');}
   const twoColumnList=(items)=>{const clean=(items||[]).filter(Boolean);if(!clean.length)return '—';const rows=[];for(let i=0;i<clean.length;i+=2)rows.push(clean.slice(i,i+2).join(', '));return rows.join(',\n')};
-  let msg=`🍇 ---MP ESQUINA DO AÇAÍ---\n\nCliente: ${name}\nContato: ${phone||'—'}\nRecebimento: ${fulfill}\n${fulfill==='Entrega'?addr:'Retirada no balcão'}\n\nITENS:\n\n`;
+  let msg=`🍇 ---MP ESQUINA DO AÇAÍ---\n*ORIGEM: PEDIDO PELO CARDÁPIO DIGITAL*\n\nCliente: ${name}\nContato: ${phone||'—'}\nRecebimento: ${fulfill}\n${fulfill==='Entrega'?addr:'Retirada no balcão'}\n\nITENS:\n\n`;
   const observations=[];
   cart.forEach((x,i)=>{
     msg+=`${i+1}. ${x.qty}x ${x.size} VALOR ------ (${money(x.unit)} cada)\n`;
